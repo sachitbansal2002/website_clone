@@ -1,0 +1,999 @@
+{% comment %}
+  main-product.liquid
+  Core product section: media gallery + product form.
+  Includes variant picker, quantity selector, ATC, trust badges, benefits, sticky ATC bar.
+
+  Owned by: Product + Collection Agent
+  Template: templates/product.json
+{% endcomment %}
+
+{%- liquid
+  assign current_variant   = product.selected_or_first_available_variant
+  assign show_short_desc   = section.settings.show_short_description
+  assign show_trust        = section.settings.show_trust_badges
+  assign show_benefits     = section.settings.show_benefits
+  assign show_qty          = section.settings.show_quantity_selector
+  assign media_position    = section.settings.media_position | default: 'left'
+  assign picker_style      = section.settings.variant_picker_style | default: 'buttons'
+  assign sticky_enabled    = section.settings.sticky_atc
+
+  assign short_desc        = product.metafields.custom.short_description.value
+  assign benefit_list      = product.metafields.custom.benefit_list.value
+  assign benefit_headline  = product.metafields.custom.benefit_headline.value
+  assign badge_list        = product.metafields.custom.badge_list.value
+  assign sticky_atc_label  = product.metafields.custom.sticky_atc_label.value | default: 'products.product.add_to_cart' | t
+  assign sticky_atc_sub    = product.metafields.custom.sticky_atc_subtext.value
+  assign atc_urgency       = product.metafields.custom.atc_urgency_text.value
+  assign featured_review   = product.metafields.custom.featured_review_text.value
+  assign featured_author   = product.metafields.custom.featured_review_author.value
+  assign sub_enabled       = product.metafields.custom.subscription_enabled.value
+  assign sub_discount      = product.metafields.custom.subscription_discount_pct.value
+-%}
+
+<section
+  class="section-main-product"
+  id="section-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="product"
+>
+
+  <div class="container">
+
+    {%- comment -%} Breadcrumbs {%- endcomment -%}
+    <div class="section-main-product__breadcrumbs">
+      {%- render 'breadcrumbs' -%}
+    </div>
+
+    <div class="section-main-product__layout section-main-product__layout--{{ media_position }}">
+
+      {%- comment -%} ============================
+          MEDIA GALLERY
+      ============================ {%- endcomment -%}
+      <div class="section-main-product__gallery" data-product-gallery>
+
+        {%- if product.media.size > 0 -%}
+
+          {%- comment -%} Main slides {%- endcomment -%}
+          <div class="product-gallery__main" data-gallery-main aria-live="polite" aria-atomic="true">
+            {%- for media in product.media -%}
+              {%- render 'product-media',
+                media: media,
+                index: forloop.index0,
+                sizes: '(min-width: 990px) 50vw, 100vw',
+                loading: forloop.first | prepend: '' | replace: 'true', 'eager' | replace: 'false', 'lazy'
+              -%}
+            {%- endfor -%}
+
+            {%- comment -%} Arrow navigation {%- endcomment -%}
+            {%- if product.media.size > 1 -%}
+              <button
+                type="button"
+                class="product-gallery__arrow product-gallery__arrow--prev"
+                data-gallery-prev
+                aria-label="{{ 'accessibility.previous_slide' | t | default: 'Previous image' }}"
+              >
+                {%- render 'icon', name: 'chevron-left', size: 20 -%}
+              </button>
+              <button
+                type="button"
+                class="product-gallery__arrow product-gallery__arrow--next"
+                data-gallery-next
+                aria-label="{{ 'accessibility.next_slide' | t | default: 'Next image' }}"
+              >
+                {%- render 'icon', name: 'chevron-right', size: 20 -%}
+              </button>
+            {%- endif -%}
+          </div>
+
+          {%- comment -%} Thumbnails {%- endcomment -%}
+          {%- if product.media.size > 1 -%}
+            <ol class="product-gallery__thumbs" role="list" data-gallery-thumbs aria-label="{{ 'accessibility.product_media_thumbnails' | t | default: 'Product images' }}">
+              {%- for media in product.media -%}
+                {%- render 'product-media',
+                  media: media,
+                  index: forloop.index0,
+                  is_thumbnail: true
+                -%}
+              {%- endfor -%}
+            </ol>
+          {%- endif -%}
+
+        {%- else -%}
+
+          <div class="product-gallery__placeholder" aria-label="{{ product.title }}">
+            {%- render 'icon', name: 'bag', size: 80 -%}
+          </div>
+
+        {%- endif -%}
+
+      </div>
+
+      {%- comment -%} ============================
+          PRODUCT FORM COLUMN
+      ============================ {%- endcomment -%}
+      <div class="section-main-product__form-col">
+
+        {%- comment -%} Vendor {%- endcomment -%}
+        {%- if section.settings.show_vendor and product.vendor != blank -%}
+          <p class="section-main-product__vendor">{{ product.vendor }}</p>
+        {%- endif -%}
+
+        {%- comment -%} Title {%- endcomment -%}
+        <h1 class="section-main-product__title">{{ product.title }}</h1>
+
+        {%- comment -%} Short description / tagline {%- endcomment -%}
+        {%- if show_short_desc and short_desc != blank -%}
+          <p class="section-main-product__short-desc">{{ short_desc }}</p>
+        {%- endif -%}
+
+        {%- comment -%} Star rating social proof placeholder {%- endcomment -%}
+        {%- liquid
+          assign star_rating   = product.metafields.custom.star_rating_override.value
+          assign review_count  = product.metafields.custom.review_count_override.value
+        -%}
+        {%- if star_rating != blank -%}
+          <div class="section-main-product__rating" aria-label="{{ star_rating }} {{ 'products.product.out_of_5_stars' | t | default: 'out of 5 stars' }}">
+            {%- assign star_int = star_rating | floor -%}
+            {%- for i in (1..5) -%}
+              {%- if i <= star_int -%}
+                {%- render 'icon', name: 'star', size: 16, class: 'star--full' -%}
+              {%- else -%}
+                {%- render 'icon', name: 'star', size: 16, class: 'star--empty' -%}
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if review_count != blank -%}
+              <a href="#product-reviews" class="section-main-product__rating-link">
+                ({{ review_count }} {{ 'products.product.reviews' | t | default: 'reviews' }})
+              </a>
+            {%- endif -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Price {%- endcomment -%}
+        <div class="section-main-product__price" id="price-{{ section.id }}" data-price-wrapper>
+          {%- render 'price', product: product, variant: current_variant, show_badges: false -%}
+        </div>
+
+        {%- comment -%} Savings display when compare_at > price {%- endcomment -%}
+        {%- if current_variant.compare_at_price > current_variant.price -%}
+          {%- assign savings_pct = current_variant.compare_at_price | minus: current_variant.price | times: 100 | divided_by: current_variant.compare_at_price | round -%}
+          <p class="section-main-product__savings" data-savings>
+            {{ 'products.product.you_save' | t | default: 'You save' }}
+            {{ current_variant.compare_at_price | minus: current_variant.price | money }}
+            ({{ savings_pct }}%)
+          </p>
+        {%- endif -%}
+
+        {%- comment -%} Featured testimonial quote {%- endcomment -%}
+        {%- if featured_review != blank -%}
+          <blockquote class="section-main-product__featured-review">
+            <p class="section-main-product__featured-review-text">"{{ featured_review }}"</p>
+            {%- if featured_author != blank -%}
+              <footer class="section-main-product__featured-review-author">
+                — {{ featured_author }}
+              </footer>
+            {%- endif -%}
+          </blockquote>
+        {%- endif -%}
+
+        {%- comment -%} Product form {%- endcomment -%}
+        {%- form 'product', product, id: 'product-form-' | append: section.id, class: 'section-main-product__form', data-product-form: '', novalidate: '' -%}
+
+          <input type="hidden" name="form_type" value="product">
+          <input type="hidden" name="utf8" value="✓">
+
+          {%- comment -%} Variant picker {%- endcomment -%}
+          {%- unless product.has_only_default_variant -%}
+            <div class="section-main-product__variants">
+              {%- render 'variant-picker',
+                product: product,
+                picker_style: picker_style,
+                current_variant: current_variant
+              -%}
+            </div>
+          {%- endunless -%}
+
+          {%- comment -%} Subscription toggle (placeholder — Recharge or Loop hooks in here) {%- endcomment -%}
+          {%- if sub_enabled == true -%}
+            <div class="section-main-product__subscription" data-subscription-widget>
+              <div class="subscription-toggle">
+                <div class="subscription-toggle__option">
+                  <input
+                    type="radio"
+                    name="purchase_type"
+                    id="purchase-onetime-{{ section.id }}"
+                    value="onetime"
+                    class="visually-hidden subscription-toggle__radio"
+                    checked
+                    data-subscription-radio="onetime"
+                  >
+                  <label for="purchase-onetime-{{ section.id }}" class="subscription-toggle__label">
+                    {{ 'products.product.one_time_purchase' | t | default: 'One-time purchase' }}
+                  </label>
+                </div>
+                <div class="subscription-toggle__option">
+                  <input
+                    type="radio"
+                    name="purchase_type"
+                    id="purchase-subscribe-{{ section.id }}"
+                    value="subscribe"
+                    class="visually-hidden subscription-toggle__radio"
+                    data-subscription-radio="subscribe"
+                  >
+                  <label for="purchase-subscribe-{{ section.id }}" class="subscription-toggle__label">
+                    {{ 'products.product.subscribe_save' | t | default: 'Subscribe & Save' }}
+                    {%- if sub_discount != blank and sub_discount > 0 -%}
+                      <span class="subscription-toggle__badge">{{ sub_discount }}% {{ 'products.product.off' | t | default: 'OFF' }}</span>
+                    {%- endif -%}
+                  </label>
+                </div>
+              </div>
+              {%- comment -%} CART AGENT NOTE: Recharge / Loop subscription app widget renders here {%- endcomment -%}
+            </div>
+          {%- endif -%}
+
+          {%- comment -%} Quantity + ATC row {%- endcomment -%}
+          <div class="section-main-product__buy-row">
+
+            {%- if show_qty -%}
+              <div class="section-main-product__qty">
+                {%- render 'quantity-selector',
+                  id: 'qty-' | append: section.id,
+                  name: 'quantity',
+                  value: 1,
+                  min: 1
+                -%}
+              </div>
+            {%- endif -%}
+
+            <div class="section-main-product__atc{% unless show_qty %} section-main-product__atc--full{% endunless %}">
+              <button
+                type="submit"
+                name="add"
+                class="button button--primary button--lg section-main-product__atc-btn"
+                data-atc-button
+                {% unless current_variant.available %}disabled{% endunless %}
+              >
+                {%- if current_variant.available -%}
+                  <span data-atc-label>{{ 'products.product.add_to_cart' | t }}</span>
+                {%- else -%}
+                  <span data-atc-label>{{ 'products.product.sold_out_button' | t }}</span>
+                {%- endif -%}
+                <span class="loading-spinner loading-spinner--sm" aria-hidden="true" style="display:none" data-atc-spinner></span>
+              </button>
+            </div>
+
+          </div>
+
+          {%- comment -%} Urgency / scarcity text {%- endcomment -%}
+          {%- if atc_urgency != blank -%}
+            <p class="section-main-product__urgency" data-urgency-text>
+              {%- render 'icon', name: 'warning', size: 14 -%}
+              {{ atc_urgency }}
+            </p>
+          {%- endif -%}
+
+        {%- endform -%}
+
+        {%- comment -%} Trust badges {%- endcomment -%}
+        {%- if show_trust and badge_list != blank -%}
+          <div class="section-main-product__trust">
+            {%- render 'trust-badges', badges: badge_list -%}
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Sticky ATC sub-text {%- endcomment -%}
+        {%- if sticky_atc_sub != blank -%}
+          <p class="section-main-product__atc-subtext">
+            {%- render 'icon', name: 'check-circle', size: 14 -%}
+            {{ sticky_atc_sub }}
+          </p>
+        {%- endif -%}
+
+        {%- comment -%} Benefits list {%- endcomment -%}
+        {%- if show_benefits and benefit_list != blank -%}
+          <div class="section-main-product__benefits">
+            {%- if benefit_headline != blank -%}
+              <h3 class="section-main-product__benefits-heading">{{ benefit_headline }}</h3>
+            {%- endif -%}
+            <ul class="section-main-product__benefits-list" role="list">
+              {%- for benefit in benefit_list -%}
+                <li class="section-main-product__benefit-item">
+                  {%- render 'icon', name: 'check', size: 16, class: 'benefit-check' -%}
+                  <span>{{ benefit }}</span>
+                </li>
+              {%- endfor -%}
+            </ul>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Share buttons (optional) {%- endcomment -%}
+        {%- if section.settings.show_share_buttons -%}
+          <div class="section-main-product__share">
+            {{- share_url | default: shop.url | append: product.url -}}
+            {%- comment -%} TRACKING AGENT NOTE: Add social share events here {%- endcomment -%}
+          </div>
+        {%- endif -%}
+
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} ============================
+      STICKY ATC BAR
+  ============================ {%- endcomment -%}
+  {%- if sticky_enabled -%}
+    <div
+      class="sticky-atc"
+      id="sticky-atc-{{ section.id }}"
+      data-sticky-atc
+      aria-hidden="true"
+    >
+      <div class="container">
+        <div class="sticky-atc__inner">
+
+          {%- if product.featured_image != blank -%}
+            <div class="sticky-atc__image">
+              {{
+                product.featured_image
+                | image_url: width: 80
+                | image_tag:
+                  loading: 'lazy',
+                  alt: product.title | escape,
+                  width: 40,
+                  height: 40,
+                  class: 'sticky-atc__thumbnail'
+              }}
+            </div>
+          {%- endif -%}
+
+          <div class="sticky-atc__info">
+            <span class="sticky-atc__title">{{ product.title | truncate: 50 }}</span>
+            <div class="sticky-atc__price" data-sticky-price>
+              {%- render 'price', variant: current_variant -%}
+            </div>
+          </div>
+
+          <div class="sticky-atc__actions">
+            {%- unless product.has_only_default_variant -%}
+              <div class="sticky-atc__variant" data-sticky-variant-info>
+                <span class="sticky-atc__variant-label">{{ current_variant.title }}</span>
+              </div>
+            {%- endunless -%}
+
+            <button
+              type="button"
+              class="button button--primary sticky-atc__btn"
+              data-sticky-atc-btn
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              <span data-sticky-atc-label>
+                {%- if current_variant.available -%}
+                  {{ sticky_atc_label }}
+                {%- else -%}
+                  {{ 'products.product.sold_out_button' | t }}
+                {%- endif -%}
+              </span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+</section>
+
+{%- comment -%} Serialize product data for JS (variant picker, price, gallery) {%- endcomment -%}
+<script type="application/json" id="product-json-{{ section.id }}">
+  {{ product | json }}
+</script>
+
+{%- comment -%} Structured data (JSON-LD) {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org/",
+  "@type": "Product",
+  "name": {{ product.title | json }},
+  "description": {{ product.description | strip_html | truncate: 500 | json }},
+  "url": {{ shop.url | append: product.url | json }},
+  {%- if product.featured_image -%}
+  "image": {{ product.featured_image | image_url: width: 1200 | prepend: 'https:' | json }},
+  {%- endif -%}
+  "sku": {{ current_variant.sku | default: '' | json }},
+  "brand": {
+    "@type": "Brand",
+    "name": {{ product.vendor | default: shop.name | json }}
+  },
+  "offers": {
+    "@type": "Offer",
+    "url": {{ shop.url | append: product.url | append: '?variant=' | append: current_variant.id | json }},
+    "priceCurrency": {{ cart.currency.iso_code | json }},
+    "price": {{ current_variant.price | divided_by: 100.0 | json }},
+    "availability": "https://schema.org/{% if current_variant.available %}InStock{% else %}OutOfStock{% endif %}",
+    "seller": {
+      "@type": "Organization",
+      "name": {{ shop.name | json }}
+    }
+  }
+}
+</script>
+
+<script src="{{ 'product-form.js' | asset_url }}" defer></script>
+<script src="{{ 'media-gallery.js' | asset_url }}" defer></script>
+<script src="{{ 'quantity-selector.js' | asset_url }}" defer></script>
+
+<style>
+  /* ——— Layout ——— */
+  .section-main-product {
+    padding-block: var(--space-8) var(--space-12);
+  }
+
+  .section-main-product__breadcrumbs {
+    margin-bottom: var(--space-4);
+  }
+
+  .section-main-product__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-8);
+  }
+
+  @media screen and (min-width: 990px) {
+    .section-main-product__layout {
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-12);
+      align-items: start;
+    }
+
+    .section-main-product__layout--right .section-main-product__gallery {
+      order: 2;
+    }
+
+    .section-main-product__layout--right .section-main-product__form-col {
+      order: 1;
+    }
+  }
+
+  /* ——— Gallery ——— */
+  .section-main-product__gallery {
+    position: sticky;
+    top: calc(var(--header-height, 60px) + var(--space-4));
+  }
+
+  .product-gallery__main {
+    position: relative;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--color-neutral-100);
+    aspect-ratio: 1/1;
+    margin-bottom: var(--space-3);
+  }
+
+  .product-gallery__placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1/1;
+    background: var(--color-neutral-100);
+    border-radius: var(--radius-lg);
+    color: var(--color-neutral-400);
+  }
+
+  .product-gallery__thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-gallery__thumbs {
+      grid-template-columns: repeat(5, 1fr);
+    }
+  }
+
+  .product-gallery__arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background: var(--color-neutral-0);
+    border: 1px solid var(--color-border);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--color-text-primary);
+    z-index: 2;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .product-gallery__arrow:hover {
+    background: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+    border-color: var(--color-brand-primary);
+  }
+
+  .product-gallery__arrow--prev { left: var(--space-3); }
+  .product-gallery__arrow--next { right: var(--space-3); }
+
+  /* ——— Form column ——— */
+  .section-main-product__form-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section-main-product__vendor {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin: 0;
+  }
+
+  .section-main-product__title {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-3xl);
+    font-weight: var(--font-weight-heading);
+    line-height: 1.15;
+    color: var(--color-text-primary);
+    margin: 0;
+  }
+
+  .section-main-product__short-desc {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .section-main-product__rating {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .section-main-product__rating .star--full {
+    color: var(--color-brand-secondary);
+    fill: var(--color-brand-secondary);
+  }
+
+  .section-main-product__rating .star--empty {
+    color: var(--color-neutral-300);
+  }
+
+  .section-main-product__rating-link {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-left: var(--space-1);
+    text-decoration: underline;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .section-main-product__rating-link:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .section-main-product__price {
+    margin-bottom: var(--space-1);
+  }
+
+  .section-main-product__savings {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-success);
+    margin: 0;
+  }
+
+  .section-main-product__featured-review {
+    border-left: 3px solid var(--color-brand-secondary);
+    padding: var(--space-3) var(--space-4);
+    margin: 0;
+    background: var(--color-neutral-50);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  }
+
+  .section-main-product__featured-review-text {
+    font-style: italic;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-sm);
+    margin: 0 0 var(--space-1);
+    line-height: 1.6;
+  }
+
+  .section-main-product__featured-review-author {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* ——— Form ——— */
+  .section-main-product__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section-main-product__variants {
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: var(--space-4);
+  }
+
+  /* ——— Subscription toggle ——— */
+  .subscription-toggle {
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .subscription-toggle__option {
+    flex: 1;
+  }
+
+  .subscription-toggle__label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    border-right: 1px solid var(--color-border);
+    text-align: center;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .subscription-toggle__option:last-child .subscription-toggle__label {
+    border-right: none;
+  }
+
+  .subscription-toggle__radio:checked + .subscription-toggle__label {
+    background: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+  }
+
+  .subscription-toggle__badge {
+    background: var(--color-brand-secondary);
+    color: var(--color-neutral-900);
+    padding: 1px 6px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+  }
+
+  /* ——— Buy row ——— */
+  .section-main-product__buy-row {
+    display: flex;
+    gap: var(--space-3);
+    align-items: stretch;
+  }
+
+  .section-main-product__qty {
+    flex-shrink: 0;
+  }
+
+  .section-main-product__atc {
+    flex: 1;
+  }
+
+  .section-main-product__atc--full {
+    width: 100%;
+  }
+
+  .section-main-product__atc-btn {
+    width: 100%;
+    height: 52px;
+    font-size: var(--font-size-md);
+    gap: var(--space-2);
+  }
+
+  .section-main-product__urgency {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-brand-accent);
+    font-weight: var(--font-weight-medium);
+    margin: 0;
+  }
+
+  /* ——— Trust badges ——— */
+  .section-main-product__trust {
+    border-top: 1px solid var(--color-border-subtle);
+    padding-top: var(--space-3);
+  }
+
+  .section-main-product__atc-subtext {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  /* ——— Benefits ——— */
+  .section-main-product__benefits {
+    background: var(--color-surface);
+    border-radius: var(--radius-md);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .section-main-product__benefits-heading {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-3);
+  }
+
+  .section-main-product__benefits-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .section-main-product__benefit-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    line-height: 1.5;
+    color: var(--color-text-primary);
+  }
+
+  .benefit-check {
+    flex-shrink: 0;
+    color: var(--color-success);
+    margin-top: 2px;
+  }
+
+  /* ——— Sticky ATC ——— */
+  .sticky-atc {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: var(--z-fixed, 500);
+    background: var(--color-surface-raised);
+    border-top: 1px solid var(--color-border);
+    box-shadow: var(--shadow-lg);
+    transform: translateY(100%);
+    transition: transform var(--duration-normal) var(--ease-out);
+    padding-block: var(--space-3);
+  }
+
+  .sticky-atc.is-visible {
+    transform: translateY(0);
+  }
+
+  .sticky-atc__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+  }
+
+  .sticky-atc__image {
+    flex-shrink: 0;
+  }
+
+  .sticky-atc__thumbnail {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: var(--radius-sm);
+    display: block;
+  }
+
+  .sticky-atc__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .sticky-atc__title {
+    display: block;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .sticky-atc__variant-label {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+  }
+
+  .sticky-atc__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .sticky-atc__btn {
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 749px) {
+    .section-main-product__title {
+      font-size: var(--font-size-2xl);
+    }
+
+    .section-main-product__buy-row {
+      flex-direction: column;
+    }
+
+    .section-main-product__qty {
+      align-self: flex-start;
+    }
+
+    .sticky-atc__info {
+      display: none;
+    }
+
+    .sticky-atc__btn {
+      flex: 1;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Product information",
+  "tag": "section",
+  "class": "section-main-product",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Media position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "select",
+      "id": "media_size",
+      "label": "Media column size",
+      "options": [
+        { "value": "small", "label": "Small" },
+        { "value": "medium", "label": "Medium" },
+        { "value": "large", "label": "Large" }
+      ],
+      "default": "large"
+    },
+    {
+      "type": "header",
+      "content": "Product details"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_sku",
+      "label": "Show SKU",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_short_description",
+      "label": "Show short description (from metafield)",
+      "default": true,
+      "info": "Reads from product metafield: custom.short_description"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quantity_selector",
+      "label": "Show quantity selector",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Variant picker"
+    },
+    {
+      "type": "select",
+      "id": "variant_picker_style",
+      "label": "Variant picker style",
+      "options": [
+        { "value": "buttons", "label": "Buttons" },
+        { "value": "select", "label": "Dropdown" }
+      ],
+      "default": "buttons"
+    },
+    {
+      "type": "header",
+      "content": "Trust & conversion"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_trust_badges",
+      "label": "Show trust badges",
+      "default": true,
+      "info": "Reads from product metafield: custom.badge_list"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_benefits",
+      "label": "Show benefits list",
+      "default": true,
+      "info": "Reads from product metafield: custom.benefit_list"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share_buttons",
+      "label": "Show share buttons",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Sticky add-to-cart"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_atc",
+      "label": "Enable sticky add-to-cart bar",
+      "default": true,
+      "info": "Bar slides up when the main ATC button scrolls out of view"
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "blocks": [],
+  "presets": [
+    {
+      "name": "Product information"
+    }
+  ]
+}
+{% endschema %}

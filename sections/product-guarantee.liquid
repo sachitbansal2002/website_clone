@@ -1,0 +1,462 @@
+{% comment %}
+  product-guarantee.liquid
+  Renders guarantee block, product FAQs (accordion), and optional comparison table.
+  All content sourced from metafields / metaobject references.
+
+  Owned by: Product + Collection Agent
+  Template: templates/product.json
+{% endcomment %}
+
+{%- liquid
+  assign faq_list       = product.metafields.custom.faq_reference.value
+  assign guarantee_ref  = product.metafields.custom.guarantee_reference.value
+  assign guarantee_head = product.metafields.custom.guarantee_headline.value
+  assign guarantee_body = product.metafields.custom.guarantee_body.value
+  assign comparison_ref = product.metafields.custom.comparison_reference.value
+  assign show_compare   = section.settings.show_comparison_table
+
+  assign has_guarantee  = false
+  if guarantee_ref != blank or guarantee_head != blank
+    assign has_guarantee = true
+  endif
+
+  assign has_faqs = false
+  if faq_list != blank and faq_list.size > 0
+    assign has_faqs = true
+  endif
+-%}
+
+{%- if has_guarantee or has_faqs or show_compare -%}
+
+<section
+  class="section-product-guarantee section"
+  id="section-guarantee-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="container">
+
+    {%- comment -%} ==============================
+        GUARANTEE BLOCK
+    ============================== {%- endcomment -%}
+    {%- if has_guarantee -%}
+      {%- liquid
+        if guarantee_ref != blank
+          assign g_headline = guarantee_ref.fields.headline.value
+          assign g_body     = guarantee_ref.fields.body.value
+          assign g_icon     = guarantee_ref.fields.icon.value
+          assign g_cta_label = guarantee_ref.fields.cta_label.value
+          assign g_cta_url   = guarantee_ref.fields.cta_url.value
+        else
+          assign g_headline = guarantee_head
+          assign g_body     = guarantee_body
+        endif
+      -%}
+
+      <div class="guarantee-block">
+        <div class="guarantee-block__inner">
+          {%- if g_icon != blank -%}
+            <div class="guarantee-block__icon">
+              {{
+                g_icon
+                | image_url: width: 120
+                | image_tag:
+                  loading: 'lazy',
+                  alt: g_headline | escape,
+                  width: 80,
+                  height: 80,
+                  class: 'guarantee-block__icon-img'
+              }}
+            </div>
+          {%- else -%}
+            <div class="guarantee-block__icon guarantee-block__icon--default" aria-hidden="true">
+              {%- render 'icon', name: 'check-circle', size: 48 -%}
+            </div>
+          {%- endif -%}
+
+          <div class="guarantee-block__content">
+            {%- if g_headline != blank -%}
+              <h3 class="guarantee-block__heading">{{ g_headline }}</h3>
+            {%- endif -%}
+            {%- if g_body != blank -%}
+              <div class="guarantee-block__body rte">{{ g_body }}</div>
+            {%- endif -%}
+            {%- if g_cta_label != blank and g_cta_url != blank -%}
+              <a href="{{ g_cta_url }}" class="guarantee-block__cta">
+                {{ g_cta_label }}
+                {%- render 'icon', name: 'arrow-right', size: 14 -%}
+              </a>
+            {%- endif -%}
+          </div>
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ==============================
+        FAQ ACCORDION
+    ============================== {%- endcomment -%}
+    {%- if has_faqs -%}
+      <div class="product-faq" id="product-faq-{{ section.id }}">
+        <h2 class="product-faq__heading">
+          {{ section.settings.faq_heading | default: 'Frequently Asked Questions' }}
+        </h2>
+
+        <div class="accordion-list" data-accordion-list>
+          {%- for faq in faq_list -%}
+            {%- liquid
+              assign q = faq.fields.question.value
+              assign a = faq.fields.answer.value
+              assign faq_id = 'faq-' | append: section.id | append: '-' | append: forloop.index0
+            -%}
+            {%- if q != blank and a != blank -%}
+              <div class="accordion" data-accordion>
+                <button
+                  type="button"
+                  class="accordion__trigger"
+                  data-accordion-trigger
+                  aria-expanded="false"
+                  aria-controls="{{ faq_id }}"
+                >
+                  <span class="accordion__title">{{ q }}</span>
+                  {%- render 'icon', name: 'chevron-down', size: 18, class: 'accordion__icon' -%}
+                </button>
+                <div
+                  id="{{ faq_id }}"
+                  class="accordion__content rte"
+                  data-accordion-content
+                  hidden
+                >
+                  {{ a }}
+                </div>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+
+      {%- comment -%} FAQ structured data {%- endcomment -%}
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {%- for faq in faq_list -%}
+            {%- liquid
+              assign q = faq.fields.question.value
+              assign a = faq.fields.answer.value
+            -%}
+            {%- if q != blank and a != blank -%}
+              {
+                "@type": "Question",
+                "name": {{ q | json }},
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": {{ a | strip_html | json }}
+                }
+              }{% unless forloop.last %},{% endunless %}
+            {%- endif -%}
+          {%- endfor -%}
+        ]
+      }
+      </script>
+    {%- endif -%}
+
+    {%- comment -%} ==============================
+        COMPARISON TABLE
+    ============================== {%- endcomment -%}
+    {%- if show_compare and comparison_ref != blank -%}
+      {%- liquid
+        assign comp_headline = comparison_ref.fields.headline.value
+        assign comp_competitor = comparison_ref.fields.competitor_name.value | default: 'Others'
+        assign comp_rows = comparison_ref.fields.rows.value
+      -%}
+
+      {%- if comp_rows != blank and comp_rows.size > 0 -%}
+        <div class="comparison-table">
+          {%- if comp_headline != blank -%}
+            <h2 class="comparison-table__heading">{{ comp_headline }}</h2>
+          {%- endif -%}
+
+          <div class="comparison-table__wrapper">
+            <table class="comparison-table__table" role="table">
+              <thead>
+                <tr>
+                  <th class="comparison-table__feature-col" scope="col">
+                    {{ 'products.product.feature' | t | default: 'Feature' }}
+                  </th>
+                  <th class="comparison-table__us-col" scope="col">
+                    {{ shop.name }}
+                  </th>
+                  <th class="comparison-table__them-col" scope="col">
+                    {{ comp_competitor }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {%- for row in comp_rows -%}
+                  {%- liquid
+                    assign feature = row.fields.feature_label.value
+                    assign our_val = row.fields.our_value.value
+                    assign their_val = row.fields.competitor_value.value
+                  -%}
+                  <tr class="comparison-table__row">
+                    <td class="comparison-table__feature">{{ feature }}</td>
+                    <td class="comparison-table__value comparison-table__value--us">
+                      {%- if our_val == true -%}
+                        <span class="comparison-check comparison-check--yes" aria-label="{{ 'accessibility.yes' | t | default: 'Yes' }}">
+                          {%- render 'icon', name: 'check', size: 18 -%}
+                        </span>
+                      {%- else -%}
+                        <span class="comparison-check comparison-check--no" aria-label="{{ 'accessibility.no' | t | default: 'No' }}">
+                          {%- render 'icon', name: 'close', size: 18 -%}
+                        </span>
+                      {%- endif -%}
+                    </td>
+                    <td class="comparison-table__value">
+                      {%- if their_val == true -%}
+                        <span class="comparison-check comparison-check--yes" aria-label="{{ 'accessibility.yes' | t | default: 'Yes' }}">
+                          {%- render 'icon', name: 'check', size: 18 -%}
+                        </span>
+                      {%- else -%}
+                        <span class="comparison-check comparison-check--no" aria-label="{{ 'accessibility.no' | t | default: 'No' }}">
+                          {%- render 'icon', name: 'close', size: 18 -%}
+                        </span>
+                      {%- endif -%}
+                    </td>
+                  </tr>
+                {%- endfor -%}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {%- endif -%}
+
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- endif -%}
+
+<style>
+  /* ——— Guarantee block ——— */
+  .guarantee-block {
+    border: 2px solid var(--color-brand-primary);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    margin-bottom: var(--space-10);
+  }
+
+  .guarantee-block__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    padding: var(--space-8);
+  }
+
+  .guarantee-block__icon {
+    flex-shrink: 0;
+  }
+
+  .guarantee-block__icon--default {
+    color: var(--color-brand-primary);
+  }
+
+  .guarantee-block__icon-img {
+    display: block;
+    object-fit: contain;
+  }
+
+  .guarantee-block__content {
+    flex: 1;
+  }
+
+  .guarantee-block__heading {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-brand-primary);
+    margin: 0 0 var(--space-3);
+  }
+
+  .guarantee-block__body {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .guarantee-block__cta {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    transition: gap var(--duration-fast) var(--ease-out);
+  }
+
+  .guarantee-block__cta:hover {
+    gap: var(--space-2);
+    text-decoration: underline;
+  }
+
+  @media screen and (max-width: 749px) {
+    .guarantee-block__inner {
+      flex-direction: column;
+      text-align: center;
+      padding: var(--space-6);
+    }
+  }
+
+  /* ——— FAQ ——— */
+  .product-faq {
+    margin-bottom: var(--space-10);
+  }
+
+  .product-faq__heading {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-6);
+    text-align: center;
+  }
+
+  /* ——— Comparison table ——— */
+  .comparison-table {
+    margin-top: var(--space-10);
+  }
+
+  .comparison-table__heading {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    text-align: center;
+    margin: 0 0 var(--space-6);
+    color: var(--color-text-primary);
+  }
+
+  .comparison-table__wrapper {
+    overflow-x: auto;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border);
+  }
+
+  .comparison-table__table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 480px;
+  }
+
+  .comparison-table__table thead th {
+    padding: var(--space-4) var(--space-5);
+    text-align: center;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 2px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .comparison-table__us-col {
+    background: var(--color-brand-primary) !important;
+    color: var(--color-neutral-0) !important;
+    border-radius: var(--radius-md) var(--radius-md) 0 0;
+  }
+
+  .comparison-table__feature-col {
+    text-align: left !important;
+    width: 50%;
+  }
+
+  .comparison-table__row:nth-child(even) {
+    background: var(--color-surface);
+  }
+
+  .comparison-table__row:last-child td {
+    border-bottom: none;
+  }
+
+  .comparison-table__feature,
+  .comparison-table__value {
+    padding: var(--space-4) var(--space-5);
+    text-align: center;
+    border-bottom: 1px solid var(--color-border-subtle);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+  }
+
+  .comparison-table__feature {
+    text-align: left;
+    font-weight: var(--font-weight-medium);
+  }
+
+  .comparison-table__value--us {
+    background: color-mix(in srgb, var(--color-brand-primary) 5%, transparent);
+  }
+
+  .comparison-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+  }
+
+  .comparison-check--yes {
+    background: var(--color-success-light);
+    color: var(--color-success);
+  }
+
+  .comparison-check--no {
+    background: var(--color-error-light);
+    color: var(--color-error);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Product guarantee & FAQ",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_comparison_table",
+      "label": "Show comparison table",
+      "default": true,
+      "info": "Reads from product metafield: custom.comparison_reference"
+    },
+    {
+      "type": "text",
+      "id": "faq_heading",
+      "label": "FAQ section heading",
+      "default": "Frequently Asked Questions"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product guarantee & FAQ"
+    }
+  ]
+}
+{% endschema %}
