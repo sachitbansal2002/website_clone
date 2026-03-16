@@ -1,0 +1,523 @@
+{% comment %}
+  product-description.liquid
+  Renders product body_html, how-it-works steps, and ingredient blocks.
+  Optionally renders as a tabbed interface or accordion.
+
+  Owned by: Product + Collection Agent
+  Template: templates/product.json
+{% endcomment %}
+
+{%- liquid
+  assign body_html       = product.body_html
+  assign how_it_works    = product.metafields.custom.how_it_works_steps.value
+  assign ingredient_list = product.metafields.custom.ingredient_blocks.value
+  assign ingredient_intro = product.metafields.custom.ingredient_intro.value
+  assign use_accordion   = section.settings.accordion_style
+  assign show_how        = section.settings.show_how_it_works
+  assign show_ing        = section.settings.show_ingredients
+  assign section_heading = section.settings.heading
+
+  assign has_content = false
+  if body_html != blank or how_it_works != blank or ingredient_list != blank
+    assign has_content = true
+  endif
+-%}
+
+{%- if has_content -%}
+
+<section
+  class="section-product-description section"
+  id="section-desc-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="container">
+
+    {%- if section_heading != blank -%}
+      <h2 class="section__heading text-center">{{ section_heading }}</h2>
+    {%- endif -%}
+
+    {%- if use_accordion -%}
+
+      {%- comment -%} ACCORDION MODE {%- endcomment -%}
+      <div class="accordion-list" data-accordion-list>
+
+        {%- if body_html != blank -%}
+          <div class="accordion" data-accordion>
+            <button
+              type="button"
+              class="accordion__trigger"
+              data-accordion-trigger
+              aria-expanded="false"
+              aria-controls="accordion-desc-{{ section.id }}"
+            >
+              <span class="accordion__title">
+                {{ 'products.product.full_description' | t | default: 'Full Description' }}
+              </span>
+              {%- render 'icon', name: 'chevron-down', size: 18, class: 'accordion__icon' -%}
+            </button>
+            <div
+              id="accordion-desc-{{ section.id }}"
+              class="accordion__content rte"
+              data-accordion-content
+              hidden
+            >
+              {{ body_html }}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if show_how and how_it_works != blank -%}
+          <div class="accordion" data-accordion>
+            <button
+              type="button"
+              class="accordion__trigger"
+              data-accordion-trigger
+              aria-expanded="false"
+              aria-controls="accordion-hiw-{{ section.id }}"
+            >
+              <span class="accordion__title">
+                {{ 'products.product.how_it_works' | t | default: 'How It Works' }}
+              </span>
+              {%- render 'icon', name: 'chevron-down', size: 18, class: 'accordion__icon' -%}
+            </button>
+            <div
+              id="accordion-hiw-{{ section.id }}"
+              class="accordion__content"
+              data-accordion-content
+              hidden
+            >
+              <ol class="how-it-works__steps">
+                {%- for step in how_it_works -%}
+                  <li class="how-it-works__step">
+                    <span class="how-it-works__step-number" aria-hidden="true">{{ forloop.index }}</span>
+                    <span class="how-it-works__step-text">{{ step }}</span>
+                  </li>
+                {%- endfor -%}
+              </ol>
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- if show_ing and ingredient_list != blank -%}
+          <div class="accordion" data-accordion>
+            <button
+              type="button"
+              class="accordion__trigger"
+              data-accordion-trigger
+              aria-expanded="false"
+              aria-controls="accordion-ing-{{ section.id }}"
+            >
+              <span class="accordion__title">
+                {{ 'products.product.key_ingredients' | t | default: 'Key Ingredients' }}
+              </span>
+              {%- render 'icon', name: 'chevron-down', size: 18, class: 'accordion__icon' -%}
+            </button>
+            <div
+              id="accordion-ing-{{ section.id }}"
+              class="accordion__content"
+              data-accordion-content
+              hidden
+            >
+              {%- if ingredient_intro != blank -%}
+                <p class="ingredient-section__intro">{{ ingredient_intro }}</p>
+              {%- endif -%}
+              <div class="ingredient-grid">
+                {%- for block in ingredient_list -%}
+                  {%- liquid
+                    assign ing_name     = block.fields.name.value
+                    assign ing_headline = block.fields.headline.value
+                    assign ing_desc     = block.fields.description.value
+                    assign ing_image    = block.fields.image.value
+                    assign ing_dosage   = block.fields.dosage_note.value
+                    assign ing_source   = block.fields.source_url.value
+                  -%}
+                  <div class="ingredient-card" {%- if ing_source != blank %} data-source-url="{{ ing_source | escape }}"{% endif -%}>
+                    {%- if ing_image != blank -%}
+                      <div class="ingredient-card__image">
+                        {{
+                          ing_image
+                          | image_url: width: 120
+                          | image_tag:
+                            loading: 'lazy',
+                            alt: ing_name | escape,
+                            width: 60,
+                            height: 60,
+                            class: 'ingredient-card__img'
+                        }}
+                      </div>
+                    {%- endif -%}
+                    <div class="ingredient-card__body">
+                      <h4 class="ingredient-card__name">{{ ing_name }}</h4>
+                      {%- if ing_headline != blank -%}
+                        <p class="ingredient-card__headline">{{ ing_headline }}</p>
+                      {%- endif -%}
+                      {%- if ing_desc != blank -%}
+                        <p class="ingredient-card__desc">{{ ing_desc }}</p>
+                      {%- endif -%}
+                      {%- if ing_dosage != blank -%}
+                        <span class="ingredient-card__dosage">{{ ing_dosage }}</span>
+                      {%- endif -%}
+                    </div>
+                  </div>
+                {%- endfor -%}
+              </div>
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+
+    {%- else -%}
+
+      {%- comment -%} FLAT (non-accordion) MODE {%- endcomment -%}
+      <div class="product-desc-flat">
+
+        {%- if body_html != blank -%}
+          <div class="product-desc-flat__section">
+            <h3 class="product-desc-flat__heading">
+              {{ 'products.product.full_description' | t | default: 'About This Product' }}
+            </h3>
+            <div class="rte">{{ body_html }}</div>
+          </div>
+        {%- endif -%}
+
+        {%- if show_how and how_it_works != blank -%}
+          <div class="product-desc-flat__section">
+            <h3 class="product-desc-flat__heading">
+              {{ 'products.product.how_it_works' | t | default: 'How It Works' }}
+            </h3>
+            <ol class="how-it-works__steps">
+              {%- for step in how_it_works -%}
+                <li class="how-it-works__step">
+                  <span class="how-it-works__step-number">{{ forloop.index }}</span>
+                  <span class="how-it-works__step-text">{{ step }}</span>
+                </li>
+              {%- endfor -%}
+            </ol>
+          </div>
+        {%- endif -%}
+
+        {%- if show_ing and ingredient_list != blank -%}
+          <div class="product-desc-flat__section">
+            <h3 class="product-desc-flat__heading">
+              {{ 'products.product.key_ingredients' | t | default: 'Key Ingredients' }}
+            </h3>
+            {%- if ingredient_intro != blank -%}
+              <p class="ingredient-section__intro">{{ ingredient_intro }}</p>
+            {%- endif -%}
+            <div class="ingredient-grid">
+              {%- for block in ingredient_list -%}
+                {%- liquid
+                  assign ing_name     = block.fields.name.value
+                  assign ing_headline = block.fields.headline.value
+                  assign ing_desc     = block.fields.description.value
+                  assign ing_image    = block.fields.image.value
+                  assign ing_dosage   = block.fields.dosage_note.value
+                -%}
+                <div class="ingredient-card">
+                  {%- if ing_image != blank -%}
+                    <div class="ingredient-card__image">
+                      {{
+                        ing_image
+                        | image_url: width: 120
+                        | image_tag:
+                          loading: 'lazy',
+                          alt: ing_name | escape,
+                          width: 60,
+                          height: 60,
+                          class: 'ingredient-card__img'
+                      }}
+                    </div>
+                  {%- endif -%}
+                  <div class="ingredient-card__body">
+                    <h4 class="ingredient-card__name">{{ ing_name }}</h4>
+                    {%- if ing_headline != blank -%}
+                      <p class="ingredient-card__headline">{{ ing_headline }}</p>
+                    {%- endif -%}
+                    {%- if ing_desc != blank -%}
+                      <p class="ingredient-card__desc">{{ ing_desc }}</p>
+                    {%- endif -%}
+                    {%- if ing_dosage != blank -%}
+                      <span class="ingredient-card__dosage">{{ ing_dosage }}</span>
+                    {%- endif -%}
+                  </div>
+                </div>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+      </div>
+
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- endif -%}
+
+<style>
+  /* ——— Accordion ——— */
+  .accordion-list {
+    border-top: 1px solid var(--color-border);
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .accordion {
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    background: none;
+    border: none;
+    padding: var(--space-5) 0;
+    cursor: pointer;
+    text-align: left;
+    gap: var(--space-4);
+    color: var(--color-text-primary);
+  }
+
+  .accordion__title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.3;
+  }
+
+  .accordion__icon {
+    flex-shrink: 0;
+    transition: transform var(--duration-fast) var(--ease-out);
+    color: var(--color-text-secondary);
+  }
+
+  .accordion__trigger[aria-expanded="true"] .accordion__icon {
+    transform: rotate(180deg);
+  }
+
+  .accordion__content {
+    padding-bottom: var(--space-5);
+  }
+
+  .accordion__content[hidden] {
+    display: none;
+  }
+
+  /* ——— RTE ——— */
+  .rte h1, .rte h2, .rte h3, .rte h4 {
+    margin-top: var(--space-6);
+    margin-bottom: var(--space-2);
+    font-family: var(--font-family-heading);
+  }
+
+  .rte p, .rte li {
+    font-size: var(--font-size-md);
+    line-height: 1.7;
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  .rte ul, .rte ol {
+    padding-left: var(--space-6);
+  }
+
+  .rte a {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+  }
+
+  /* ——— How it works ——— */
+  .how-it-works__steps {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .how-it-works__step {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-4);
+  }
+
+  .how-it-works__step-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+    flex-shrink: 0;
+  }
+
+  .how-it-works__step-text {
+    font-size: var(--font-size-md);
+    line-height: 1.6;
+    color: var(--color-text-primary);
+    padding-top: 4px;
+  }
+
+  /* ——— Ingredients ——— */
+  .ingredient-section__intro {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: 1.6;
+    margin-bottom: var(--space-5);
+  }
+
+  .ingredient-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .ingredient-card {
+    display: flex;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+  }
+
+  .ingredient-card:hover {
+    border-color: var(--color-brand-primary);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .ingredient-card__image {
+    flex-shrink: 0;
+  }
+
+  .ingredient-card__img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: var(--radius-sm);
+  }
+
+  .ingredient-card__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .ingredient-card__name {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    margin: 0 0 var(--space-1);
+  }
+
+  .ingredient-card__headline {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brand-primary);
+    margin: 0 0 var(--space-2);
+  }
+
+  .ingredient-card__desc {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  .ingredient-card__dosage {
+    display: inline-block;
+    margin-top: var(--space-2);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    background: var(--color-neutral-100);
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+  }
+
+  /* ——— Flat mode ——— */
+  .product-desc-flat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .product-desc-flat__heading {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    margin: 0 0 var(--space-4);
+    color: var(--color-text-primary);
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Product description",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": ""
+    },
+    {
+      "type": "checkbox",
+      "id": "accordion_style",
+      "label": "Use accordion style",
+      "default": true,
+      "info": "Show content in collapsible accordion panels"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_how_it_works",
+      "label": "Show how it works",
+      "default": true,
+      "info": "Reads from product metafield: custom.how_it_works_steps"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_ingredients",
+      "label": "Show key ingredients",
+      "default": true,
+      "info": "Reads from product metafield: custom.ingredient_blocks"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 36
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Product description"
+    }
+  ]
+}
+{% endschema %}

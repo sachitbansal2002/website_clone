@@ -1,0 +1,281 @@
+{% comment %}
+  product-card.liquid
+  Renders a product card for use in collection grids, featured collection,
+  related products, search results, and cart upsells.
+
+  Usage:
+    {%- render 'product-card', product: product -%}
+    {%- render 'product-card', product: product, show_quick_add: true, collection: collection -%}
+
+  Parameters:
+    product         {product object}     Required.
+    collection      {collection object}  Optional. For 'within: collection' URL.
+    show_quick_add  {boolean}            Optional. Show quick-add button. Default: false.
+    show_vendor     {boolean}            Optional. Show vendor label. Default: false.
+    show_rating     {boolean}            Optional. Show star rating (if metafield set). Default: false.
+    columns_desktop {number}             Optional. Used to compute responsive image sizes.
+    class           {string}             Optional. Additional CSS class on the card.
+{% endcomment %}
+
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign product_url     = product.url
+  if collection != blank
+    assign product_url   = product.url | within: collection
+  endif
+  assign sizes_default   = '(min-width: 1200px) 25vw, (min-width: 750px) 33vw, 50vw'
+  if columns_desktop == 3
+    assign sizes_default = '(min-width: 1200px) 33vw, (min-width: 750px) 50vw, 100vw'
+  elsif columns_desktop == 2
+    assign sizes_default = '(min-width: 750px) 50vw, 100vw'
+  endif
+-%}
+
+<article
+  class="product-card{% if class != blank %} {{ class }}{% endif %}"
+  data-product-id="{{ product.id }}"
+>
+
+  {%- comment -%} Image {%- endcomment -%}
+  <div class="product-card__media">
+    <a
+      href="{{ product_url }}"
+      class="product-card__media-link"
+      tabindex="-1"
+      aria-hidden="true"
+    >
+      {%- if product.featured_image != blank -%}
+        {{
+          product.featured_image
+          | image_url: width: 800
+          | image_tag:
+            loading: 'lazy',
+            alt: product.featured_image.alt | default: product.title | escape,
+            class: 'product-card__img',
+            widths: '300, 400, 500, 600, 800',
+            sizes: sizes_default
+        }}
+        {%- if product.images.size > 1 -%}
+          {{
+            product.images[1]
+            | image_url: width: 800
+            | image_tag:
+              loading: 'lazy',
+              alt: product.images[1].alt | default: product.title | escape,
+              class: 'product-card__img product-card__img--hover',
+              widths: '300, 400, 500, 600, 800',
+              sizes: sizes_default
+          }}
+        {%- endif -%}
+      {%- else -%}
+        <div class="product-card__img-placeholder" aria-hidden="true">
+          {%- render 'icon', name: 'bag', size: 48 -%}
+        </div>
+      {%- endif -%}
+    </a>
+
+    {%- comment -%} Badge {%- endcomment -%}
+    <div class="product-card__badge-wrap">
+      {%- render 'product-badge', product: product -%}
+    </div>
+
+    {%- comment -%} Quick-add button {%- endcomment -%}
+    {%- if show_quick_add and product.available -%}
+      <div class="product-card__quick-add">
+        <button
+          type="button"
+          class="product-card__quick-add-btn button button--primary button--sm"
+          data-quick-add
+          data-variant-id="{{ current_variant.id }}"
+          aria-label="{{ 'products.product.add_to_cart' | t }}: {{ product.title | escape }}"
+        >
+          {%- render 'icon', name: 'plus', size: 16 -%}
+          <span class="product-card__quick-add-label">
+            {{ 'products.product.add_to_cart' | t }}
+          </span>
+        </button>
+      </div>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} Info {%- endcomment -%}
+  <div class="product-card__info">
+
+    {%- if show_vendor and product.vendor != blank -%}
+      <span class="product-card__vendor">{{ product.vendor }}</span>
+    {%- endif -%}
+
+    <h3 class="product-card__title">
+      <a href="{{ product_url }}" class="product-card__title-link">
+        {{ product.title | truncate: 70 }}
+      </a>
+    </h3>
+
+    {%- if show_rating -%}
+      {%- liquid
+        assign rating = product.metafields.custom.star_rating_override.value
+        assign review_count = product.metafields.custom.review_count_override.value
+      -%}
+      {%- if rating != blank -%}
+        <div class="product-card__rating" aria-label="{{ rating }} {{ 'products.product.out_of_5_stars' | t }}">
+          {%- assign rating_int = rating | floor -%}
+          {%- for i in (1..5) -%}
+            {%- if i <= rating_int -%}
+              {%- render 'icon', name: 'star', size: 14, class: 'product-card__star product-card__star--full' -%}
+            {%- else -%}
+              {%- render 'icon', name: 'star', size: 14, class: 'product-card__star product-card__star--empty' -%}
+            {%- endif -%}
+          {%- endfor -%}
+          {%- if review_count != blank -%}
+            <span class="product-card__review-count">({{ review_count }})</span>
+          {%- endif -%}
+        </div>
+      {%- endif -%}
+    {%- endif -%}
+
+    <div class="product-card__price">
+      {%- render 'price', product: product -%}
+    </div>
+
+  </div>
+
+</article>
+
+<style>
+  .product-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .product-card__media {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-neutral-100);
+    aspect-ratio: 1/1;
+  }
+
+  .product-card__media-link {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity var(--duration-normal) var(--ease-out),
+                transform var(--duration-normal) var(--ease-out);
+  }
+
+  .product-card__img--hover {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+  }
+
+  .product-card__media:hover .product-card__img:not(.product-card__img--hover) {
+    opacity: 0;
+  }
+
+  .product-card__media:hover .product-card__img--hover {
+    opacity: 1;
+  }
+
+  .product-card__img-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    color: var(--color-neutral-400);
+  }
+
+  .product-card__badge-wrap {
+    position: absolute;
+    top: var(--space-2);
+    left: var(--space-2);
+    z-index: 1;
+  }
+
+  .product-card__quick-add {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: var(--space-2);
+    background: linear-gradient(to top, rgba(0,0,0,0.4) 0%, transparent 100%);
+    transform: translateY(100%);
+    transition: transform var(--duration-fast) var(--ease-out);
+    display: flex;
+    justify-content: center;
+  }
+
+  .product-card__media:hover .product-card__quick-add,
+  .product-card__media:focus-within .product-card__quick-add {
+    transform: translateY(0);
+  }
+
+  .product-card__quick-add-btn {
+    gap: var(--space-1);
+  }
+
+  .product-card__info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .product-card__vendor {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .product-card__title {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+    line-height: 1.3;
+  }
+
+  .product-card__title-link {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .product-card__title-link:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .product-card__rating {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+  }
+
+  .product-card__star--full {
+    color: var(--color-brand-secondary);
+    fill: var(--color-brand-secondary);
+  }
+
+  .product-card__star--empty {
+    color: var(--color-neutral-300);
+  }
+
+  .product-card__review-count {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-left: var(--space-1);
+  }
+
+  .product-card__price {
+    margin-top: var(--space-1);
+  }
+</style>

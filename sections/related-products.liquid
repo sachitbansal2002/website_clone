@@ -1,0 +1,266 @@
+{% comment %}
+  related-products.liquid
+  Renders related/recommended products and optionally upsell products.
+  Uses Shopify product recommendations API for "You May Also Like" block.
+  Optionally renders curated upsells from product.metafields.custom.upsell_products.
+
+  Owned by: Product + Collection Agent
+  Template: templates/product.json
+{% endcomment %}
+
+{%- liquid
+  assign heading         = section.settings.heading | default: 'You May Also Like'
+  assign products_count  = section.settings.products_to_show | default: 4
+  assign cols_desktop    = section.settings.columns_desktop | default: 4
+  assign cols_mobile     = section.settings.columns_mobile | default: 2
+  assign show_quick_add  = section.settings.show_quick_add
+  assign upsell_list     = product.metafields.custom.upsell_products.value
+  assign upsell_heading  = product.metafields.custom.upsell_headline.value | default: 'Pair It With'
+  assign cross_sell_list = product.metafields.custom.cross_sell_products.value
+-%}
+
+<section
+  class="section-related-products section"
+  id="section-related-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="related-products"
+  style="padding-top: {{ section.settings.padding_top }}px; padding-bottom: {{ section.settings.padding_bottom }}px;"
+>
+  <div class="container">
+
+    {%- comment -%} ==============================
+        SHOPIFY RECOMMENDATIONS
+    ============================== {%- endcomment -%}
+    <div
+      class="product-recommendations"
+      data-product-recommendations
+      data-product-id="{{ product.id }}"
+      data-limit="{{ products_count }}"
+      data-section-id="{{ section.id }}"
+    >
+
+      {%- if recommendations.performed and recommendations.products_count > 0 -%}
+
+        <div class="section__header text-center">
+          <h2 class="section__heading">{{ heading }}</h2>
+        </div>
+
+        <div
+          class="product-grid product-grid--{{ cols_desktop }}-cols"
+          style="--cols-mobile: {{ cols_mobile }};"
+        >
+          {%- for rec_product in recommendations.products -%}
+            {%- render 'product-card',
+              product: rec_product,
+              show_quick_add: show_quick_add,
+              columns_desktop: cols_desktop
+            -%}
+          {%- endfor -%}
+        </div>
+
+      {%- elsif recommendations.performed == false -%}
+        {%- comment -%}
+          Recommendations not yet loaded — JS will fetch via AJAX.
+          Server-side render: show placeholder skeleton.
+        {%- endcomment -%}
+        <div class="product-recommendations__loading" aria-hidden="true">
+          {%- for i in (1..4) -%}
+            <div class="skeleton-card">
+              <div class="skeleton skeleton--square"></div>
+              <div class="skeleton skeleton--line"></div>
+              <div class="skeleton skeleton--line skeleton--short"></div>
+            </div>
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+
+    </div>
+
+    {%- comment -%} ==============================
+        UPSELL PRODUCTS (metafield-driven)
+    ============================== {%- endcomment -%}
+    {%- if upsell_list != blank and upsell_list.size > 0 -%}
+      <div class="upsell-section">
+        <div class="section__header text-center">
+          <h2 class="section__heading">{{ upsell_heading }}</h2>
+        </div>
+
+        <div class="product-grid product-grid--{{ cols_desktop }}-cols" style="--cols-mobile: {{ cols_mobile }};">
+          {%- for up_product in upsell_list -%}
+            {%- unless up_product.id == product.id -%}
+              {%- render 'product-card',
+                product: up_product,
+                show_quick_add: true,
+                columns_desktop: cols_desktop
+              -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ==============================
+        CROSS-SELL ("Pairs well with")
+    ============================== {%- endcomment -%}
+    {%- if cross_sell_list != blank and cross_sell_list.size > 0 -%}
+      <div class="cross-sell-section">
+        <div class="section__header text-center">
+          <h2 class="section__heading">
+            {{ 'products.product.pairs_well_with' | t | default: 'Pairs Well With' }}
+          </h2>
+        </div>
+
+        <div class="product-grid product-grid--{{ cols_desktop }}-cols" style="--cols-mobile: {{ cols_mobile }};">
+          {%- for cs_product in cross_sell_list -%}
+            {%- unless cs_product.id == product.id -%}
+              {%- render 'product-card',
+                product: cs_product,
+                show_quick_add: true,
+                columns_desktop: cols_desktop
+              -%}
+            {%- endunless -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+<style>
+  .section-related-products {
+    background: var(--color-surface);
+  }
+
+  .product-recommendations__loading {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: var(--space-5);
+  }
+
+  .skeleton-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .skeleton {
+    background: linear-gradient(
+      90deg,
+      var(--color-neutral-200) 25%,
+      var(--color-neutral-100) 50%,
+      var(--color-neutral-200) 75%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--radius-md);
+  }
+
+  .skeleton--square {
+    aspect-ratio: 1/1;
+  }
+
+  .skeleton--line {
+    height: 16px;
+  }
+
+  .skeleton--short {
+    width: 60%;
+  }
+
+  @keyframes shimmer {
+    0%   { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+  }
+
+  .upsell-section,
+  .cross-sell-section {
+    margin-top: var(--space-12);
+    padding-top: var(--space-12);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+</style>
+
+{%- comment -%}
+  CART AGENT NOTE: Quick-add button (data-quick-add) fires a custom event
+  `product:quick-add` with { variantId, productTitle, price }.
+  Cart agent should listen for this event and add to cart via AJAX.
+{%- endcomment -%}
+
+{%- comment -%}
+  TRACKING AGENT NOTE: When recommendations load, fire `ViewContent` or
+  `ProductListView` with product IDs. Listen for data-product-recommendations
+  being populated and emit `Theme.events.emit('product:recommendations:loaded', { products })`.
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "Related products",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Section heading",
+      "default": "You May Also Like"
+    },
+    {
+      "type": "range",
+      "id": "products_to_show",
+      "min": 2,
+      "max": 8,
+      "step": 2,
+      "label": "Products to show",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Columns on mobile",
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Show quick-add button",
+      "default": true
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 60
+    }
+  ],
+  "presets": [
+    {
+      "name": "Related products"
+    }
+  ]
+}
+{% endschema %}

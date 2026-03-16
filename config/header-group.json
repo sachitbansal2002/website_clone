@@ -1,0 +1,26 @@
+{
+  "type": "header",
+  "name": "Header group",
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "settings": {
+        "show_announcement_bar": false,
+        "announcement_text": "Free shipping on orders over $50 — Shop now",
+        "color_bg": "#1a1f5e",
+        "color_text": "#ffffff"
+      }
+    },
+    "header": {
+      "type": "header",
+      "settings": {
+        "menu": "main-menu",
+        "show_search": true,
+        "show_account": true,
+        "sticky_header": true,
+        "logo_width": 160
+      }
+    }
+  },
+  "order": ["announcement-bar", "header"]
+}

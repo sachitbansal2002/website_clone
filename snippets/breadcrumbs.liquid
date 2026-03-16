@@ -1,0 +1,207 @@
+{% comment %}
+  breadcrumbs.liquid
+  Renders a schema.org BreadcrumbList with accessible markup.
+  Automatically builds the breadcrumb trail based on Shopify's template context.
+
+  Usage:
+    {%- render 'breadcrumbs' -%}
+
+  No parameters required — the snippet reads Shopify template globals.
+
+  EXTENSION POINT: For custom breadcrumb paths (e.g., in search results or
+  app-rendered pages), override the trail by passing a custom_trail JSON string.
+  Format: [{"title": "Home", "url": "/"}, {"title": "Page", "url": "/page"}]
+{% endcomment %}
+
+{%- liquid
+  assign trail = ''
+-%}
+
+<nav class="breadcrumbs" aria-label="{{ 'accessibility.breadcrumbs' | t }}">
+  <ol
+    class="breadcrumbs__list"
+    role="list"
+    itemscope
+    itemtype="https://schema.org/BreadcrumbList"
+  >
+
+    {%- comment -%} Home — always first {%- endcomment -%}
+    <li
+      class="breadcrumbs__item"
+      itemprop="itemListElement"
+      itemscope
+      itemtype="https://schema.org/ListItem"
+    >
+      <a
+        href="{{ routes.root_url }}"
+        class="breadcrumbs__link"
+        itemprop="item"
+        aria-label="{{ shop.name }}"
+      >
+        <span itemprop="name">{{ 'breadcrumbs.home' | t }}</span>
+      </a>
+      <meta itemprop="position" content="1">
+    </li>
+
+    {%- comment -%} Context-aware trail {%- endcomment -%}
+    {%- if template.name == 'collection' -%}
+
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item breadcrumbs__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ collection.title }}</span>
+        <meta itemprop="item" content="{{ shop.url }}{{ collection.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif template.name == 'product' -%}
+
+      {%- if collection -%}
+        <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+          {%- render 'icon', name: 'chevron-right', size: 14 -%}
+        </li>
+        <li
+          class="breadcrumbs__item"
+          itemprop="itemListElement"
+          itemscope
+          itemtype="https://schema.org/ListItem"
+        >
+          <a href="{{ collection.url }}" class="breadcrumbs__link" itemprop="item">
+            <span itemprop="name">{{ collection.title }}</span>
+          </a>
+          <meta itemprop="position" content="2">
+        </li>
+      {%- endif -%}
+
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item breadcrumbs__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ product.title }}</span>
+        <meta itemprop="item" content="{{ shop.url }}{{ product.url }}">
+        <meta itemprop="position" content="{{ collection | default: '' | size | plus: 2 }}">
+      </li>
+
+    {%- elsif template.name == 'page' -%}
+
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item breadcrumbs__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ page.title }}</span>
+        <meta itemprop="item" content="{{ shop.url }}{{ page.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif template.name == 'blog' -%}
+
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item breadcrumbs__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ blog.title }}</span>
+        <meta itemprop="item" content="{{ shop.url }}{{ blog.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif template.name == 'article' -%}
+
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+      >
+        <a href="{{ blog.url }}" class="breadcrumbs__link" itemprop="item">
+          <span itemprop="name">{{ blog.title }}</span>
+        </a>
+        <meta itemprop="position" content="2">
+      </li>
+      <li class="breadcrumbs__item breadcrumbs__item--separator" aria-hidden="true">
+        {%- render 'icon', name: 'chevron-right', size: 14 -%}
+      </li>
+      <li
+        class="breadcrumbs__item breadcrumbs__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ article.title }}</span>
+        <meta itemprop="item" content="{{ shop.url }}{{ article.url }}">
+        <meta itemprop="position" content="3">
+      </li>
+
+    {%- endif -%}
+
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    padding-block: var(--space-3);
+  }
+
+  .breadcrumbs__list {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-sm);
+  }
+
+  .breadcrumbs__item {
+    display: flex;
+    align-items: center;
+  }
+
+  .breadcrumbs__item--separator {
+    color: var(--color-text-disabled);
+  }
+
+  .breadcrumbs__item--current {
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .breadcrumbs__link {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .breadcrumbs__link:hover {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+  }
+</style>
