@@ -1,0 +1,209 @@
+{% comment %}
+  product-media.liquid
+  Renders a single product media item (image, video, 3D model).
+  Used inside the media gallery of the main product section.
+
+  Usage:
+    {%- render 'product-media', media: media, index: forloop.index0 -%}
+
+  Parameters:
+    media          {media object}  Required.
+    index          {number}        Required. Gallery index (0-based).
+    sizes          {string}        Optional. HTML sizes attribute for image.
+    loading        {string}        Optional. 'lazy' or 'eager'. Default: 'lazy'.
+    is_thumbnail   {boolean}       Optional. If true, renders thumbnail variant.
+{% endcomment %}
+
+{%- liquid
+  assign media_loading    = loading | default: 'lazy'
+  if index == 0
+    assign media_loading  = 'eager'
+  endif
+  assign img_sizes        = sizes | default: '(min-width: 990px) 50vw, 100vw'
+  assign media_id         = 'media-' | append: section.id | append: '-' | append: media.id
+-%}
+
+{%- if is_thumbnail -%}
+
+  {%- comment -%} Thumbnail variant {%- endcomment -%}
+  <li
+    class="product-gallery__thumb{% if index == 0 %} is-active{% endif %}"
+    role="button"
+    tabindex="0"
+    data-thumb-index="{{ index }}"
+    data-media-id="{{ media.id }}"
+    aria-label="{{ 'products.product.media_thumbnail' | t }} {{ index | plus: 1 }}"
+  >
+    {%- if media.media_type == 'image' -%}
+      {{
+        media.preview_image
+        | image_url: width: 120
+        | image_tag:
+          loading: 'lazy',
+          alt: media.alt | default: '',
+          width: 60,
+          height: 60,
+          class: 'product-gallery__thumb-img'
+      }}
+    {%- elsif media.media_type == 'video' or media.media_type == 'external_video' -%}
+      <div class="product-gallery__thumb-placeholder">
+        {%- render 'icon', name: 'play', size: 20 -%}
+      </div>
+    {%- elsif media.media_type == 'model' -%}
+      <div class="product-gallery__thumb-placeholder">
+        {%- render 'icon', name: 'external-link', size: 20 -%}
+      </div>
+    {%- endif -%}
+  </li>
+
+{%- else -%}
+
+  {%- comment -%} Full media item {%- endcomment -%}
+  <div
+    id="{{ media_id }}"
+    class="product-gallery__slide{% if index == 0 %} is-active{% endif %}"
+    data-media-index="{{ index }}"
+    data-media-id="{{ media.id }}"
+    data-media-type="{{ media.media_type }}"
+  >
+
+    {%- if media.media_type == 'image' -%}
+
+      {{
+        media
+        | image_url: width: 1200
+        | image_tag:
+          loading: media_loading,
+          fetchpriority: media_loading | replace: 'eager', 'high' | replace: 'lazy', 'auto',
+          alt: media.alt | default: '',
+          class: 'product-gallery__image',
+          widths: '400, 600, 800, 1000, 1200',
+          sizes: img_sizes
+      }}
+
+    {%- elsif media.media_type == 'video' -%}
+
+      {{
+        media
+        | media_tag:
+          autoplay: false,
+          loop: false,
+          muted: false,
+          controls: true,
+          preload: 'none',
+          class: 'product-gallery__video'
+      }}
+
+    {%- elsif media.media_type == 'external_video' -%}
+
+      {%- liquid
+        if media.host == 'youtube'
+          assign video_url = 'https://www.youtube.com/embed/' | append: media.external_id | append: '?enablejsapi=1&rel=0'
+        elsif media.host == 'vimeo'
+          assign video_url = 'https://player.vimeo.com/video/' | append: media.external_id
+        endif
+      -%}
+      <div class="product-gallery__external-video">
+        <iframe
+          src="{{ video_url }}"
+          frameborder="0"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+          title="{{ media.alt | default: product.title | escape }}"
+          loading="{{ media_loading }}"
+        ></iframe>
+      </div>
+
+    {%- elsif media.media_type == 'model' -%}
+
+      {{
+        media
+        | media_tag:
+          class: 'product-gallery__model'
+      }}
+
+    {%- endif -%}
+
+  </div>
+
+{%- endif -%}
+
+<style>
+  .product-gallery__slide {
+    display: none;
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background: var(--color-neutral-100);
+    aspect-ratio: 1/1;
+  }
+
+  .product-gallery__slide.is-active {
+    display: block;
+  }
+
+  .product-gallery__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-gallery__video,
+  .product-gallery__model {
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-gallery__external-video {
+    position: relative;
+    padding-bottom: 100%;
+    height: 0;
+  }
+
+  .product-gallery__external-video iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .product-gallery__thumb {
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 2px solid transparent;
+    transition: border-color var(--duration-fast) var(--ease-out);
+    aspect-ratio: 1/1;
+    background: var(--color-neutral-100);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-gallery__thumb:hover,
+  .product-gallery__thumb.is-active {
+    border-color: var(--color-brand-primary);
+  }
+
+  .product-gallery__thumb:focus-visible {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+  }
+
+  .product-gallery__thumb-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .product-gallery__thumb-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-text-secondary);
+    width: 100%;
+    height: 100%;
+  }
+</style>

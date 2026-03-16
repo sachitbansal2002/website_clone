@@ -1,0 +1,258 @@
+{% comment %}
+  variant-picker.liquid
+  Renders variant option selectors (button-style or dropdown).
+  All state is driven client-side by product-form.js reading the serialized product JSON.
+
+  Usage:
+    {%- render 'variant-picker',
+      product: product,
+      block: block,
+      picker_style: 'buttons'
+    -%}
+
+  Parameters:
+    product       {product object}  Required.
+    block         {block object}    Optional. Used for block.shopify_attributes.
+    picker_style  {string}          Optional. 'buttons' (default) or 'select'.
+    current_variant {variant object} Optional. Pre-selected variant (defaults to first available).
+{% endcomment %}
+
+{%- liquid
+  assign style = picker_style | default: 'buttons'
+  assign selected = current_variant | default: product.selected_or_first_available_variant
+-%}
+
+{%- unless product.has_only_default_variant -%}
+
+  <div
+    class="variant-picker"
+    data-variant-picker
+    data-product-id="{{ product.id }}"
+    {{ block.shopify_attributes }}
+  >
+
+    {%- for option in product.options_with_values -%}
+      {%- liquid
+        assign option_index   = forloop.index0
+        assign option_name    = option.name
+        assign option_name_lc = option_name | downcase | handleize
+        assign option_id      = 'option-' | append: product.id | append: '-' | append: option_index
+      -%}
+
+      <div class="variant-picker__option" data-option-index="{{ option_index }}">
+
+        <div class="variant-picker__option-header">
+          <label class="variant-picker__option-label" for="{{ option_id }}">
+            {{ option_name }}
+          </label>
+          {%- if option.values.size > 0 -%}
+            <span class="variant-picker__selected-value" data-option-value="{{ option_index }}">
+              {{ option.selected_value }}
+            </span>
+          {%- endif -%}
+        </div>
+
+        {%- if style == 'select' -%}
+
+          <div class="select-wrapper">
+            <select
+              id="{{ option_id }}"
+              name="options[{{ option_name | escape }}]"
+              class="variant-picker__select select"
+              data-option-selector="{{ option_index }}"
+              aria-label="{{ option_name }}"
+            >
+              {%- for value in option.values -%}
+                <option
+                  value="{{ value | escape }}"
+                  {% if option.selected_value == value %}selected{% endif %}
+                >
+                  {{ value }}
+                </option>
+              {%- endfor -%}
+            </select>
+            {%- render 'icon', name: 'chevron-down', size: 16, class: 'select-icon' -%}
+          </div>
+
+        {%- else -%}
+
+          <div
+            class="variant-picker__buttons"
+            role="radiogroup"
+            aria-label="{{ option_name }}"
+          >
+            {%- for value in option.values -%}
+              {%- liquid
+                assign btn_id = option_id | append: '-' | append: forloop.index0
+                assign is_selected = false
+                if option.selected_value == value
+                  assign is_selected = true
+                endif
+              -%}
+
+              <input
+                type="radio"
+                id="{{ btn_id }}"
+                name="options[{{ option_name | escape }}]"
+                value="{{ value | escape }}"
+                class="variant-picker__radio visually-hidden"
+                data-option-selector="{{ option_index }}"
+                {% if is_selected %}checked{% endif %}
+                aria-checked="{{ is_selected }}"
+              >
+              <label
+                for="{{ btn_id }}"
+                class="variant-picker__button{% if is_selected %} is-active{% endif %}"
+                data-value="{{ value | escape }}"
+              >
+                {{ value }}
+                {%- comment -%}
+                  Variant badge (e.g., "Best Value") — set via variant metafield:
+                  variant.metafields.custom.variant_badge
+                  The JS layer injects this dynamically after variant lookup.
+                {%- endcomment -%}
+              </label>
+
+            {%- endfor -%}
+          </div>
+
+        {%- endif -%}
+
+      </div>
+
+    {%- endfor -%}
+
+  </div>
+
+{%- endunless -%}
+
+{%- comment -%} Hidden variant ID input — updated by product-form.js {%- endcomment -%}
+<input
+  type="hidden"
+  name="id"
+  value="{{ selected.id }}"
+  data-variant-id
+>
+
+<style>
+  .variant-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .variant-picker__option-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-2);
+    margin-bottom: var(--space-2);
+  }
+
+  .variant-picker__option-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .variant-picker__selected-value {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-regular);
+  }
+
+  .variant-picker__buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .variant-picker__button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-2) var(--space-4);
+    min-width: 60px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    background: var(--color-surface-raised);
+    cursor: pointer;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+    user-select: none;
+    position: relative;
+  }
+
+  .variant-picker__button:hover {
+    border-color: var(--color-brand-primary);
+    color: var(--color-brand-primary);
+  }
+
+  .variant-picker__button.is-active,
+  .variant-picker__radio:checked + .variant-picker__button {
+    border-color: var(--color-brand-primary);
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .variant-picker__button.is-unavailable {
+    opacity: 0.4;
+    text-decoration: line-through;
+    cursor: not-allowed;
+  }
+
+  .variant-picker__button-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--color-brand-secondary);
+    color: var(--color-neutral-900);
+    font-size: 9px;
+    font-weight: var(--font-weight-bold);
+    padding: 1px 5px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    pointer-events: none;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  .variant-picker__select {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .variant-picker__select:focus {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: 2px;
+    border-color: var(--color-brand-primary);
+  }
+
+  .select-wrapper {
+    position: relative;
+  }
+
+  .select-wrapper .select-icon {
+    position: absolute;
+    right: var(--space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--color-text-secondary);
+  }
+</style>

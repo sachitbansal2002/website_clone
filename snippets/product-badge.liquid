@@ -1,0 +1,90 @@
+{% comment %}
+  product-badge.liquid
+  Renders a product badge (Sale, Sold Out, or tag-based custom badge).
+
+  Usage:
+    {%- render 'product-badge', product: product -%}
+    {%- render 'product-badge', product: product, variant: current_variant -%}
+
+  Parameters:
+    product  {product object}  Required.
+    variant  {variant object}  Optional. If provided, checks variant-level availability.
+    class    {string}          Optional. Additional CSS class on the badge.
+{% endcomment %}
+
+{%- liquid
+  assign badge_label = blank
+  assign badge_style = 'default'
+
+  assign target_available = product.available
+  if variant
+    assign target_available = variant.available
+    assign compare_at = variant.compare_at_price
+    assign current_price = variant.price
+  else
+    assign compare_at = product.compare_at_price_max
+    assign current_price = product.price_min
+  endif
+
+  if target_available == false
+    assign badge_label = 'products.product.sold_out' | t
+    assign badge_style = 'sold-out'
+  elsif compare_at > current_price
+    assign badge_label = 'products.product.on_sale' | t
+    assign badge_style = 'sale'
+  endif
+
+  unless badge_label != blank
+    for tag in product.tags
+      if tag contains 'badge:'
+        assign badge_label = tag | split: 'badge:' | last | strip
+        assign badge_style = 'custom'
+        break
+      endif
+    endfor
+  endunless
+-%}
+
+{%- if badge_label != blank -%}
+  <span
+    class="product-badge product-badge--{{ badge_style }}{% if class != blank %} {{ class }}{% endif %}"
+    aria-label="{{ badge_label }}"
+  >
+    {{ badge_label }}
+  </span>
+{%- endif -%}
+
+<style>
+  .product-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    line-height: 1.6;
+    pointer-events: none;
+  }
+
+  .product-badge--sale {
+    background-color: var(--color-brand-accent);
+    color: var(--color-neutral-0);
+  }
+
+  .product-badge--sold-out {
+    background-color: var(--color-neutral-400);
+    color: var(--color-neutral-800);
+  }
+
+  .product-badge--custom {
+    background-color: var(--color-brand-secondary);
+    color: var(--color-neutral-900);
+  }
+
+  .product-badge--bestseller {
+    background-color: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+  }
+</style>

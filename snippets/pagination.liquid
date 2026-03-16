@@ -1,0 +1,128 @@
+{% comment %}
+  pagination.liquid
+  Renders pagination controls (previous, page numbers, next).
+
+  Usage:
+    {%- render 'pagination', paginate: paginate -%}
+
+  Parameters:
+    paginate  {paginate object}  Required. Output of {% paginate %} tag.
+{% endcomment %}
+
+{%- if paginate.pages > 1 -%}
+  <nav class="pagination" aria-label="{{ 'general.pagination.aria_label' | t | default: 'Pagination' }}">
+    <ul class="pagination__list" role="list">
+
+      {%- if paginate.previous -%}
+        <li class="pagination__item pagination__item--prev">
+          <a
+            href="{{ paginate.previous.url }}"
+            class="pagination__link pagination__link--prev"
+            aria-label="{{ 'general.pagination.previous' | t }}"
+          >
+            {%- render 'icon', name: 'chevron-left', size: 18 -%}
+            <span>{{ 'general.pagination.previous' | t }}</span>
+          </a>
+        </li>
+      {%- endif -%}
+
+      {%- for part in paginate.parts -%}
+        <li class="pagination__item">
+          {%- if part.is_link -%}
+            <a
+              href="{{ part.url }}"
+              class="pagination__link{% if part.title == paginate.current_page %} is-active{% endif %}"
+              aria-label="{{ 'general.pagination.page' | t: number: part.title }}"
+              {% if part.title == paginate.current_page %}aria-current="page"{% endif %}
+            >
+              {{ part.title }}
+            </a>
+          {%- else -%}
+            <span class="pagination__ellipsis" aria-hidden="true">{{ part.title }}</span>
+          {%- endif -%}
+        </li>
+      {%- endfor -%}
+
+      {%- if paginate.next -%}
+        <li class="pagination__item pagination__item--next">
+          <a
+            href="{{ paginate.next.url }}"
+            class="pagination__link pagination__link--next"
+            aria-label="{{ 'general.pagination.next' | t }}"
+          >
+            <span>{{ 'general.pagination.next' | t }}</span>
+            {%- render 'icon', name: 'chevron-right', size: 18 -%}
+          </a>
+        </li>
+      {%- endif -%}
+
+    </ul>
+  </nav>
+{%- endif -%}
+
+<style>
+  .pagination {
+    display: flex;
+    justify-content: center;
+    padding: var(--space-8) 0;
+  }
+
+  .pagination__list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .pagination__link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    background: var(--color-surface-raised);
+    transition: background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+    gap: var(--space-1);
+  }
+
+  .pagination__link:hover {
+    border-color: var(--color-brand-primary);
+    color: var(--color-brand-primary);
+  }
+
+  .pagination__link.is-active {
+    background: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .pagination__link--prev,
+  .pagination__link--next {
+    gap: var(--space-1);
+  }
+
+  .pagination__ellipsis {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    pointer-events: none;
+  }
+</style>
