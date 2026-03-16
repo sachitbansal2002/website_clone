@@ -1,0 +1,174 @@
+{{ 'homepage-sections.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign selected_product = section.settings.product
+  assign selected_variant = selected_product.selected_or_first_available_variant
+-%}
+
+<section class="homepage-section homepage-section--emphasis" id="HomepageProductHighlight-{{ section.id }}">
+  <div class="homepage-container homepage-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center;">
+    <div>
+      <div class="homepage-media">
+        {%- if selected_product != blank and selected_product.featured_image != blank -%}
+          {{
+            selected_product.featured_image
+            | image_url: width: 1200
+            | image_tag:
+              loading: 'lazy',
+              widths: '400, 680, 900, 1200',
+              sizes: '(max-width: 749px) 100vw, 50vw'
+          }}
+        {%- elsif section.settings.fallback_image != blank -%}
+          {{
+            section.settings.fallback_image
+            | image_url: width: 1200
+            | image_tag:
+              loading: 'lazy',
+              widths: '400, 680, 900, 1200',
+              sizes: '(max-width: 749px) 100vw, 50vw'
+          }}
+        {%- else -%}
+          {{ 'product-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div>
+      {% render 'homepage-section-header',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        subheading: section.settings.subheading,
+        alignment: 'left'
+      %}
+
+      {%- comment -%}
+        Extension point: if product-level metafields are standardized later, map
+        claim bullets and comparison tags from metafields into these blocks.
+      {%- endcomment -%}
+      {%- if section.blocks.size > 0 -%}
+        <ul class="homepage-feature-list" role="list">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <div style="margin-top: 16px;">
+        {%- if selected_product != blank -%}
+          <p style="margin: 0; font-size: 1.25rem; font-weight: 700;">
+            {{ selected_product.title }}
+          </p>
+          {%- if selected_variant != blank -%}
+            <p class="homepage-subheading" style="margin-top: 6px;">
+              {{ selected_variant.price | money }}
+            </p>
+          {%- endif -%}
+        {%- elsif section.settings.fallback_product_title != blank -%}
+          <p style="margin: 0; font-size: 1.25rem; font-weight: 700;">
+            {{ section.settings.fallback_product_title }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      <div class="homepage-button-group">
+        {%- assign cta_url = section.settings.button_link -%}
+        {%- if cta_url == blank and selected_product != blank -%}
+          {%- assign cta_url = selected_product.url -%}
+        {%- endif -%}
+        {%- if section.settings.button_label != blank -%}
+          <a class="homepage-btn homepage-btn--primary" href="{{ cta_url | default: '#' }}">
+            {{ section.settings.button_label }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  @media screen and (max-width: 749px) {
+    #HomepageProductHighlight-{{ section.id }} .homepage-container {
+      grid-template-columns: 1fr !important;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Homepage product highlight",
+  "tag": "section",
+  "class": "section-homepage-product-highlight",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Featured formula"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "One clear starting point for your routine"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Highlight a hero product that aligns to your homepage conversion path.</p>"
+    },
+    {
+      "type": "product",
+      "id": "product",
+      "label": "Product"
+    },
+    {
+      "type": "image_picker",
+      "id": "fallback_image",
+      "label": "Fallback image"
+    },
+    {
+      "type": "text",
+      "id": "fallback_product_title",
+      "label": "Fallback product title",
+      "default": "Hero product placeholder"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "View product"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link override"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "feature",
+      "name": "Feature bullet",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Transparent ingredient sourcing and dosage rationale"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Homepage product highlight",
+      "blocks": [
+        { "type": "feature" },
+        { "type": "feature" },
+        { "type": "feature" }
+      ]
+    }
+  ]
+}
+{% endschema %}

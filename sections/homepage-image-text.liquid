@@ -1,0 +1,147 @@
+{{ 'homepage-sections.css' | asset_url | stylesheet_tag }}
+
+<section class="homepage-section" id="HomepageImageText-{{ section.id }}">
+  <div class="homepage-container homepage-grid" style="grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center;">
+    <div {% if section.settings.media_position == 'right' %}style="order: 2;"{% endif %}>
+      <div class="homepage-media">
+        {%- if section.settings.image != blank -%}
+          {{
+            section.settings.image
+            | image_url: width: 1400
+            | image_tag:
+              loading: 'lazy',
+              widths: '480, 700, 980, 1200, 1400',
+              sizes: '(max-width: 749px) 100vw, 50vw'
+          }}
+        {%- else -%}
+          {{ 'lifestyle-1' | placeholder_svg_tag: 'placeholder-svg' }}
+        {%- endif -%}
+      </div>
+    </div>
+    <div {% if section.settings.media_position == 'right' %}style="order: 1;"{% endif %}>
+      {% render 'homepage-section-header',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        subheading: section.settings.subheading,
+        alignment: 'left'
+      %}
+
+      {%- if section.blocks.size > 0 -%}
+        <ul class="homepage-feature-list" role="list">
+          {%- for block in section.blocks -%}
+            <li {{ block.shopify_attributes }}>{{ block.settings.text }}</li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank -%}
+        <div class="homepage-button-group">
+          <a class="homepage-btn homepage-btn--primary" href="{{ section.settings.button_link | default: '#' }}">
+            {{ section.settings.button_label }}
+          </a>
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+<style>
+  #HomepageImageText-{{ section.id }} {
+    background: {{ section.settings.background_color }};
+  }
+
+  @media screen and (max-width: 749px) {
+    #HomepageImageText-{{ section.id }} .homepage-container {
+      grid-template-columns: 1fr !important;
+    }
+
+    #HomepageImageText-{{ section.id }} [style*="order"] {
+      order: initial !important;
+    }
+  }
+</style>
+
+{% schema %}
+{
+  "name": "Homepage image with text",
+  "tag": "section",
+  "class": "section-homepage-image-text",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "How it fits your life"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Built for busy schedules and long-term consistency"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Use this section for persuasive image + proof narratives that move users toward the next CTA.</p>"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Image"
+    },
+    {
+      "type": "select",
+      "id": "media_position",
+      "label": "Image position",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "right", "label": "Right" }
+      ],
+      "default": "left"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "Learn more"
+    },
+    {
+      "type": "url",
+      "id": "button_link",
+      "label": "Button link"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "point",
+      "name": "Point",
+      "settings": [
+        {
+          "type": "text",
+          "id": "text",
+          "label": "Text",
+          "default": "Simple daily cadence and clear expectations"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 6,
+  "presets": [
+    {
+      "name": "Homepage image with text",
+      "blocks": [
+        { "type": "point" },
+        { "type": "point" },
+        { "type": "point" }
+      ]
+    }
+  ]
+}
+{% endschema %}

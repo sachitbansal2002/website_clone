@@ -1,0 +1,113 @@
+{{ 'homepage-sections.css' | asset_url | stylesheet_tag }}
+
+<section class="homepage-section homepage-section--emphasis" id="HomepageFaqPreview-{{ section.id }}">
+  <div class="homepage-container">
+    {% render 'homepage-section-header',
+      kicker: section.settings.kicker,
+      heading: section.settings.heading,
+      subheading: section.settings.subheading,
+      alignment: section.settings.alignment
+    %}
+
+    <div class="homepage-grid">
+      {%- comment -%}
+        Extension point: replace block loop with metaobject-driven FAQ items
+        when global FAQ content architecture is finalized.
+      {%- endcomment -%}
+      {%- for block in section.blocks -%}
+        <details class="homepage-faq-item" {{ block.shopify_attributes }}>
+          <summary>{{ block.settings.question }}</summary>
+          <div class="homepage-faq-answer rte">{{ block.settings.answer }}</div>
+        </details>
+      {%- endfor -%}
+    </div>
+
+    {%- if section.settings.view_all_label != blank -%}
+      <div class="homepage-button-group" style="justify-content: center;">
+        <a class="homepage-btn homepage-btn--secondary" href="{{ section.settings.view_all_link | default: '#' }}">
+          {{ section.settings.view_all_label }}
+        </a>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Homepage FAQ preview",
+  "tag": "section",
+  "class": "section-homepage-faq-preview",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "FAQ"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Questions we hear most often"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Show a concise preview, then send shoppers to the full FAQ page.</p>"
+    },
+    {
+      "type": "select",
+      "id": "alignment",
+      "label": "Header alignment",
+      "options": [
+        { "value": "left", "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View all FAQs"
+    },
+    {
+      "type": "url",
+      "id": "view_all_link",
+      "label": "View all link"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "faq",
+      "name": "FAQ item",
+      "settings": [
+        {
+          "type": "text",
+          "id": "question",
+          "label": "Question",
+          "default": "How long does it take to notice changes?"
+        },
+        {
+          "type": "richtext",
+          "id": "answer",
+          "label": "Answer",
+          "default": "<p>Consistency matters most. Most customers evaluate progress across several weeks of regular use.</p>"
+        }
+      ]
+    }
+  ],
+  "max_blocks": 8,
+  "presets": [
+    {
+      "name": "Homepage FAQ preview",
+      "blocks": [
+        { "type": "faq" },
+        { "type": "faq" },
+        { "type": "faq" }
+      ]
+    }
+  ]
+}
+{% endschema %}
