@@ -1,0 +1,304 @@
+{
+  "sections": {
+    "trust_strip": {
+      "type": "homepage-trust-strip",
+      "settings": {
+        "kicker": "Trusted structure",
+        "heading": "Evidence-led, customer-friendly",
+        "subheading": "<p>Homepage-specific confidence markers before core conversion content.</p>",
+        "alignment": "center",
+        "columns_desktop": 3,
+        "background_color": "#ffffff"
+      },
+      "blocks": {
+        "item_1": {
+          "type": "item",
+          "settings": {
+            "title": "Transparent ingredients",
+            "text": "Clear rationale and traceable sourcing standards."
+          }
+        },
+        "item_2": {
+          "type": "item",
+          "settings": {
+            "title": "Built for consistency",
+            "text": "Simple routines designed for long-term adherence."
+          }
+        },
+        "item_3": {
+          "type": "item",
+          "settings": {
+            "title": "Real customer outcomes",
+            "text": "Social proof positioned through the full homepage flow."
+          }
+        }
+      },
+      "block_order": ["item_1", "item_2", "item_3"]
+    },
+    "hero": {
+      "type": "homepage-hero",
+      "settings": {
+        "kicker": "Daily wellness, simplified",
+        "heading": "A clear routine built around your real goals",
+        "subheading": "<p>Reconstructed homepage hero built for persuasive clarity and next-step action.</p>",
+        "trust_note": "Third-party tested • Transparent dosages • Subscription flexibility",
+        "primary_button_label": "Shop now",
+        "secondary_button_label": "Learn more",
+        "background_color": "#f8fafc"
+      },
+      "blocks": {
+        "point_1": {
+          "type": "highlight",
+          "settings": {
+            "text": "Practical formulas designed for everyday routines"
+          }
+        },
+        "point_2": {
+          "type": "highlight",
+          "settings": {
+            "text": "Simple onboarding and replenishment options"
+          }
+        },
+        "point_3": {
+          "type": "highlight",
+          "settings": {
+            "text": "Clear ingredient rationale for informed decisions"
+          }
+        }
+      },
+      "block_order": ["point_1", "point_2", "point_3"]
+    },
+    "benefits": {
+      "type": "homepage-benefits",
+      "settings": {
+        "kicker": "Core benefits",
+        "heading": "A conversion-focused value narrative",
+        "subheading": "<p>Benefit sequencing aligns with a standard wellness purchase journey.</p>",
+        "alignment": "center",
+        "columns_desktop": 3,
+        "background_color": "#ffffff"
+      },
+      "blocks": {
+        "benefit_1": {
+          "type": "benefit",
+          "settings": {
+            "title": "Supportive daily cadence",
+            "text": "<p>Reduce decision fatigue with practical, repeatable rituals.</p>"
+          }
+        },
+        "benefit_2": {
+          "type": "benefit",
+          "settings": {
+            "title": "Ingredient transparency",
+            "text": "<p>Understand what is included and why it is there.</p>"
+          }
+        },
+        "benefit_3": {
+          "type": "benefit",
+          "settings": {
+            "title": "Confidence through education",
+            "text": "<p>Bridge product claims with clear explanatory content.</p>"
+          }
+        }
+      },
+      "block_order": ["benefit_1", "benefit_2", "benefit_3"]
+    },
+    "product_highlight": {
+      "type": "homepage-product-highlight",
+      "settings": {
+        "kicker": "Featured",
+        "heading": "Start with the most requested formula",
+        "subheading": "<p>Bridge this section to a selected product for direct conversion intent.</p>",
+        "fallback_product_title": "Featured product placeholder",
+        "button_label": "View product"
+      },
+      "blocks": {
+        "feature_1": {
+          "type": "feature",
+          "settings": {
+            "text": "Clear dosage and ingredient context"
+          }
+        },
+        "feature_2": {
+          "type": "feature",
+          "settings": {
+            "text": "Designed for consistency and measurable habits"
+          }
+        },
+        "feature_3": {
+          "type": "feature",
+          "settings": {
+            "text": "Strong fit for first-time customers"
+          }
+        }
+      },
+      "block_order": ["feature_1", "feature_2", "feature_3"]
+    },
+    "comparison": {
+      "type": "homepage-comparison",
+      "settings": {
+        "kicker": "Value comparison",
+        "heading": "Compare with common alternatives",
+        "subheading": "<p>Communicate practical differentiation before social proof and FAQ modules.</p>",
+        "alignment": "left",
+        "feature_column_label": "Feature",
+        "primary_column_label": "Privia",
+        "secondary_column_label": "Typical alternative"
+      },
+      "blocks": {
+        "row_1": {
+          "type": "row",
+          "settings": {
+            "feature": "Formula transparency",
+            "primary_value": "Detailed rationale",
+            "secondary_value": "Often generic"
+          }
+        },
+        "row_2": {
+          "type": "row",
+          "settings": {
+            "feature": "Routine guidance",
+            "primary_value": "Structured onboarding",
+            "secondary_value": "Minimal support"
+          }
+        },
+        "row_3": {
+          "type": "row",
+          "settings": {
+            "feature": "Long-term consistency",
+            "primary_value": "Habit-focused design",
+            "secondary_value": "One-time purchase mindset"
+          }
+        }
+      },
+      "block_order": ["row_1", "row_2", "row_3"]
+    },
+    "testimonials": {
+      "type": "homepage-testimonials",
+      "settings": {
+        "kicker": "What customers say",
+        "heading": "Proof from real routines",
+        "subheading": "<p>Use verified quotes for stronger claim support as assets become available.</p>",
+        "alignment": "center",
+        "columns_desktop": 3
+      },
+      "blocks": {
+        "testimonial_1": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "The routine was easier to keep than anything I had tried before.",
+            "author": "Customer A",
+            "context": "Verified buyer"
+          }
+        },
+        "testimonial_2": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "I appreciated having clear ingredient explanations and no guesswork.",
+            "author": "Customer B",
+            "context": "Verified buyer"
+          }
+        },
+        "testimonial_3": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "Strong product quality and a much cleaner shopping experience overall.",
+            "author": "Customer C",
+            "context": "Verified buyer"
+          }
+        }
+      },
+      "block_order": ["testimonial_1", "testimonial_2", "testimonial_3"]
+    },
+    "image_text": {
+      "type": "homepage-image-text",
+      "settings": {
+        "kicker": "Persuasion module",
+        "heading": "A visual story that supports conversion",
+        "subheading": "<p>Use this slot for proof-forward imagery and supporting rationale.</p>",
+        "media_position": "right",
+        "button_label": "Read the full approach",
+        "background_color": "#ffffff"
+      },
+      "blocks": {
+        "point_1": {
+          "type": "point",
+          "settings": {
+            "text": "Structured routines for higher consistency"
+          }
+        },
+        "point_2": {
+          "type": "point",
+          "settings": {
+            "text": "Clear communication around ingredients and expectations"
+          }
+        },
+        "point_3": {
+          "type": "point",
+          "settings": {
+            "text": "Simple decision path toward the primary CTA"
+          }
+        }
+      },
+      "block_order": ["point_1", "point_2", "point_3"]
+    },
+    "faq_preview": {
+      "type": "homepage-faq-preview",
+      "settings": {
+        "kicker": "Pre-purchase clarity",
+        "heading": "FAQ preview",
+        "subheading": "<p>Address common objections before the final conversion module.</p>",
+        "alignment": "center",
+        "view_all_label": "View all FAQs"
+      },
+      "blocks": {
+        "faq_1": {
+          "type": "faq",
+          "settings": {
+            "question": "When should I take the product?",
+            "answer": "<p>Follow label guidance and maintain a consistent daily cadence.</p>"
+          }
+        },
+        "faq_2": {
+          "type": "faq",
+          "settings": {
+            "question": "How quickly should I expect results?",
+            "answer": "<p>Expectations vary, but consistency over multiple weeks is usually key.</p>"
+          }
+        },
+        "faq_3": {
+          "type": "faq",
+          "settings": {
+            "question": "Can I combine this with my current routine?",
+            "answer": "<p>Use existing guidance and consult a professional if you have specific concerns.</p>"
+          }
+        }
+      },
+      "block_order": ["faq_1", "faq_2", "faq_3"]
+    },
+    "cta_banner": {
+      "type": "homepage-cta-banner",
+      "settings": {
+        "kicker": "Next step",
+        "heading": "Take the next step toward a more consistent routine",
+        "subheading": "<p>Final CTA module designed for homepage close-out conversion emphasis.</p>",
+        "primary_button_label": "Shop formulas",
+        "secondary_button_label": "Explore routine guide"
+      }
+    }
+  },
+  "order": [
+    "trust_strip",
+    "hero",
+    "benefits",
+    "product_highlight",
+    "comparison",
+    "testimonials",
+    "image_text",
+    "faq_preview",
+    "cta_banner"
+  ]
+}
