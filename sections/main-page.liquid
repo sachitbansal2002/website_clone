@@ -1,0 +1,76 @@
+{% comment %}
+  main-page.liquid
+  Generic static page template section.
+
+  EXTENSION POINT:
+  - Content agents can add custom page templates (page.faq.json, page.about.json)
+    with dedicated sections for richer layouts.
+  - The RTE (rich text editor) content is rendered here via page.content.
+{% endcomment %}
+
+<article class="page-content section">
+  <div class="container container--narrow">
+    {%- render 'breadcrumbs' -%}
+
+    <header class="page-content__header">
+      <h1 class="page-content__title">{{ page.title }}</h1>
+    </header>
+
+    {%- if page.content != blank -%}
+      <div class="rte page-content__body">
+        {{ page.content }}
+      </div>
+    {%- endif -%}
+  </div>
+</article>
+
+{% schema %}
+{
+  "name": "Page",
+  "settings": []
+}
+{% endschema %}
+
+<style>
+  .page-content__header {
+    margin-bottom: var(--space-8);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .page-content__title {
+    font-size: var(--font-size-h2);
+  }
+
+  /* RTE — rich text editor content styles */
+  .rte > * + * {
+    margin-top: var(--space-5);
+  }
+
+  .rte h2, .rte h3, .rte h4 {
+    margin-top: var(--space-8);
+    margin-bottom: var(--space-3);
+  }
+
+  .rte ul, .rte ol {
+    padding-left: var(--space-6);
+  }
+
+  .rte li + li {
+    margin-top: var(--space-2);
+  }
+
+  .rte a {
+    color: var(--color-brand-primary);
+  }
+
+  .rte img {
+    border-radius: var(--radius-lg);
+    margin-block: var(--space-6);
+  }
+
+  .rte table {
+    overflow-x: auto;
+    display: block;
+  }
+</style>

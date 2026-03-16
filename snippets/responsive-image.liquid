@@ -1,0 +1,69 @@
+{% comment %}
+  responsive-image.liquid
+  Renders a responsive, lazy-loaded image using Shopify's image_url filter.
+
+  Usage:
+    {%- render 'responsive-image',
+      image: product.featured_image,
+      widths: '400, 800, 1200',
+      sizes: '(min-width: 768px) 50vw, 100vw',
+      alt: product.title,
+      aspect_ratio: '16/9',
+      class: 'my-image',
+      loading: 'lazy'
+    -%}
+
+  Parameters:
+    image         {image object}  Required. Shopify image object.
+    widths        {string}        Optional. Comma-separated srcset widths. Default: '400, 600, 800, 1000, 1200, 1600'.
+    sizes         {string}        Optional. HTML sizes attribute. Default: '100vw'.
+    alt           {string}        Optional. Alt text. Falls back to image.alt then blank.
+    aspect_ratio  {string}        Optional. CSS aspect-ratio value e.g. '16/9', '1/1'. Prevents layout shift.
+    class         {string}        Optional. Additional CSS class names on the <img> tag.
+    loading       {string}        Optional. 'lazy' (default) or 'eager'.
+    fetchpriority {string}        Optional. 'auto' (default), 'high', or 'low'.
+    max_width     {number}        Optional. Largest image to request. Default: 1600.
+
+  EXTENSION POINT:
+  - For art-directed images (different crops per breakpoint), wrap multiple
+    responsive-image renders in a <picture> element manually.
+  - For video posters, pass image: collection.image or similar.
+{% endcomment %}
+
+{%- liquid
+  assign img_widths    = widths        | default: '400, 600, 800, 1000, 1200, 1600'
+  assign img_sizes     = sizes         | default: '100vw'
+  assign img_loading   = loading       | default: 'lazy'
+  assign img_priority  = fetchpriority | default: 'auto'
+  assign img_max_width = max_width     | default: 1600
+  assign img_alt       = alt           | default: image.alt | default: ''
+  assign img_class     = class         | default: ''
+
+  if img_loading == 'eager'
+    assign img_priority = fetchpriority | default: 'high'
+  endif
+-%}
+
+{%- if image != blank -%}
+  {{
+    image
+    | image_url: width: img_max_width
+    | image_tag:
+      loading: img_loading,
+      fetchpriority: img_priority,
+      alt: img_alt,
+      class: img_class,
+      widths: img_widths,
+      sizes: img_sizes,
+      style: aspect_ratio | prepend: 'aspect-ratio: ' | append: '; object-fit: cover; width: 100%;' | unless: aspect_ratio == blank
+  }}
+{%- else -%}
+  {%- comment -%} Placeholder when no image is provided {%- endcomment -%}
+  <div
+    class="image-placeholder{% if img_class != '' %} {{ img_class }}{% endif %}"
+    aria-hidden="true"
+    {%- if aspect_ratio %} style="aspect-ratio: {{ aspect_ratio }};"{% endif %}
+  >
+    {%- render 'icon', name: 'bag', size: 40 -%}
+  </div>
+{%- endif -%}

@@ -1,0 +1,17 @@
+{
+  "current": {
+    "color_brand_primary": "#1a1f5e",
+    "color_brand_secondary": "#f5a623",
+    "color_brand_accent": "#e63946",
+    "color_background": "#ffffff",
+    "color_text_primary": "#212529",
+    "type_header_font": "inter_n7",
+    "type_body_font": "inter_n4",
+    "type_header_base_size": 100,
+    "type_body_base_size": 16,
+    "layout_page_width": 1280,
+    "layout_section_spacing": 64,
+    "show_announcement_bar": false
+  },
+  "presets": {}
+}

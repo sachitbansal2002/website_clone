@@ -1,0 +1,26 @@
+{
+  "type": "footer",
+  "name": "Footer group",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "blocks": {
+        "nav-column-1": {
+          "type": "nav_column",
+          "settings": {
+            "heading": "Quick links",
+            "menu": "main-menu"
+          }
+        }
+      },
+      "block_order": ["nav-column-1"],
+      "settings": {
+        "brand_description": "The ultimate online trivia experience.",
+        "logo_width": 120,
+        "color_bg": "#0f1340",
+        "color_text": "#c8cde8"
+      }
+    }
+  },
+  "order": ["footer"]
+}

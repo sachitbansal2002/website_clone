@@ -1,0 +1,203 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "TryPrivia Theme",
+    "theme_version": "1.0.0",
+    "theme_author": "TryPrivia",
+    "theme_documentation_url": "https://tryprivia.com",
+    "theme_support_url": "https://tryprivia.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Brand colors"
+      },
+      {
+        "type": "color",
+        "id": "color_brand_primary",
+        "label": "Brand primary",
+        "info": "Used for buttons, links, and key UI accents.",
+        "default": "#1a1f5e"
+      },
+      {
+        "type": "color",
+        "id": "color_brand_secondary",
+        "label": "Brand secondary",
+        "info": "Used for highlights and secondary CTAs.",
+        "default": "#f5a623"
+      },
+      {
+        "type": "color",
+        "id": "color_brand_accent",
+        "label": "Brand accent",
+        "info": "Used sparingly for high-emphasis elements.",
+        "default": "#e63946"
+      },
+      {
+        "type": "header",
+        "content": "Page colors"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Page background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_text_primary",
+        "label": "Body text",
+        "default": "#212529"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Heading font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_header_font",
+        "label": "Headings",
+        "default": "inter_n7"
+      },
+      {
+        "type": "range",
+        "id": "type_header_base_size",
+        "label": "Heading size scale",
+        "min": 80,
+        "max": 130,
+        "step": 5,
+        "unit": "%",
+        "default": 100,
+        "info": "Scales all heading sizes proportionally."
+      },
+      {
+        "type": "header",
+        "content": "Body font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "label": "Body text",
+        "default": "inter_n4"
+      },
+      {
+        "type": "range",
+        "id": "type_body_base_size",
+        "label": "Body font size",
+        "min": 14,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "default": 16
+      }
+    ]
+  },
+  {
+    "name": "Layout",
+    "settings": [
+      {
+        "type": "range",
+        "id": "layout_page_width",
+        "label": "Max page width",
+        "min": 1000,
+        "max": 1600,
+        "step": 40,
+        "unit": "px",
+        "default": 1280
+      },
+      {
+        "type": "range",
+        "id": "layout_section_spacing",
+        "label": "Vertical section spacing",
+        "min": 20,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "default": 64,
+        "info": "Controls spacing between page sections."
+      }
+    ]
+  },
+  {
+    "name": "Header",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "show_announcement_bar",
+        "label": "Show announcement bar",
+        "default": false
+      }
+    ]
+  },
+  {
+    "name": "Favicon",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon image",
+        "info": "16 x 16px .png recommended."
+      }
+    ]
+  },
+  {
+    "name": "Social media",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Social sharing image"
+      },
+      {
+        "type": "image_picker",
+        "id": "share_image",
+        "label": "Default social sharing image",
+        "info": "Used when sharing pages that don't have their own image. 1200 x 630px recommended."
+      }
+    ]
+  },
+  {
+    "name": "Checkout",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Checkout branding"
+      },
+      {
+        "type": "paragraph",
+        "content": "Checkout customization is managed via Shopify admin > Settings > Checkout. These settings sync the brand colors to checkout."
+      }
+    ]
+  },
+  {
+    "name": "Advanced",
+    "settings": [
+      {
+        "type": "header",
+        "content": "Custom CSS"
+      },
+      {
+        "type": "textarea",
+        "id": "custom_css",
+        "label": "Custom CSS",
+        "info": "Add custom CSS overrides here. Loaded after all theme stylesheets."
+      },
+      {
+        "type": "header",
+        "content": "Custom scripts"
+      },
+      {
+        "type": "textarea",
+        "id": "custom_head_scripts",
+        "label": "Custom <head> scripts",
+        "info": "Injected before </head>. Use sparingly."
+      }
+    ]
+  }
+]

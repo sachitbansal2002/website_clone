@@ -1,0 +1,30 @@
+{% comment %}
+  main-home.liquid
+  Homepage template placeholder section.
+
+  EXTENSION POINT: This is intentionally minimal — the homepage agent
+  should create dedicated sections (hero, features, testimonials, etc.)
+  and compose them via templates/index.json.
+
+  This section acts as a safe fallback if no other sections are placed
+  on the homepage yet.
+{% endcomment %}
+
+{%- unless content_for_index == blank -%}
+  {{ content_for_index }}
+{%- else -%}
+  <section class="section home-placeholder">
+    <div class="container text-center">
+      <p class="text-secondary">
+        Add sections to the homepage in the Shopify theme editor.
+      </p>
+    </div>
+  </section>
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Homepage",
+  "settings": []
+}
+{% endschema %}
