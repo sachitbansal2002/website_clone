@@ -1,0 +1,89 @@
+{
+  "sections": {
+    "banner": {
+      "type": "section-image-banner",
+      "settings": {
+        "heading": "About us",
+        "description": "Learn about our story, mission, and the people behind the brand.",
+        "content_position": "center",
+        "text_alignment": "center",
+        "min_height": 380,
+        "overlay_opacity": 45,
+        "button_label": "",
+        "button_url": ""
+      }
+    },
+    "intro_text": {
+      "type": "section-rich-text",
+      "settings": {
+        "heading": "Our story",
+        "content": "<p>Use this section to introduce your brand. Share the story behind why you started the company, what problem you set out to solve, and the values that drive everything you do.</p>",
+        "text_alignment": "center",
+        "color_scheme": "default",
+        "narrow": true
+      }
+    },
+    "values": {
+      "type": "section-multi-column",
+      "settings": {
+        "heading": "Our values",
+        "subheading": "What we stand for",
+        "columns_desktop": 3,
+        "text_alignment": "center",
+        "color_scheme": "surface"
+      },
+      "blocks": {
+        "col1": {
+          "type": "column",
+          "settings": {
+            "icon": "check-circle",
+            "heading": "Quality first",
+            "text": "<p>We source and test every product to meet the highest standards before it reaches your hands.</p>"
+          }
+        },
+        "col2": {
+          "type": "column",
+          "settings": {
+            "icon": "heart",
+            "heading": "Customer obsessed",
+            "text": "<p>Every decision we make starts with the question: is this genuinely good for our customers?</p>"
+          }
+        },
+        "col3": {
+          "type": "column",
+          "settings": {
+            "icon": "lock",
+            "heading": "Trustworthy",
+            "text": "<p>Transparent ingredients, honest pricing, and real return policies. No hidden surprises.</p>"
+          }
+        }
+      },
+      "blocks_order": ["col1", "col2", "col3"]
+    },
+    "mission_text": {
+      "type": "section-rich-text",
+      "settings": {
+        "subheading": "Mission",
+        "heading": "Why we do what we do",
+        "content": "<p>Add a deeper explanation of your mission and long-term vision here. This section is great for building emotional connection with your customers.</p>",
+        "text_alignment": "left",
+        "color_scheme": "default",
+        "narrow": true
+      }
+    },
+    "cta": {
+      "type": "section-rich-text",
+      "settings": {
+        "heading": "Ready to get started?",
+        "content": "<p>Explore our products and find the right fit for you.</p>",
+        "text_alignment": "center",
+        "color_scheme": "primary",
+        "narrow": true,
+        "button_label": "Shop now",
+        "button_url": "/collections/all",
+        "button_style": "secondary"
+      }
+    }
+  },
+  "order": ["banner", "intro_text", "values", "mission_text", "cta"]
+}

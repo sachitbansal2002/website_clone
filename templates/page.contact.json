@@ -1,0 +1,61 @@
+{
+  "sections": {
+    "banner": {
+      "type": "section-image-banner",
+      "settings": {
+        "heading": "Contact us",
+        "description": "We're here to help. Send us a message and we'll get back to you within 1–2 business days.",
+        "content_position": "center",
+        "text_alignment": "center",
+        "min_height": 280,
+        "overlay_opacity": 45
+      }
+    },
+    "contact": {
+      "type": "section-contact-form",
+      "settings": {
+        "form_heading": "Send us a message",
+        "form_intro": "Fill out the form below and our team will respond within 1–2 business days.",
+        "submit_label": "Send message",
+        "show_phone": false,
+        "show_order_number": true,
+        "show_info_sidebar": true,
+        "info_heading": "Other ways to reach us",
+        "response_note": "We respond to all inquiries within 1–2 business days, Monday through Friday."
+      },
+      "blocks": {
+        "email_info": {
+          "type": "info_item",
+          "settings": {
+            "icon": "info",
+            "label": "Email",
+            "value": "support@example.com"
+          }
+        },
+        "hours_info": {
+          "type": "info_item",
+          "settings": {
+            "icon": "info",
+            "label": "Hours",
+            "value": "Mon–Fri, 9am–5pm EST"
+          }
+        }
+      },
+      "blocks_order": ["email_info", "hours_info"]
+    },
+    "faq_prompt": {
+      "type": "section-rich-text",
+      "settings": {
+        "heading": "Looking for quick answers?",
+        "content": "<p>Browse our <a href=\"/pages/faq\">FAQ page</a> for answers to the most common questions about orders, shipping, and returns.</p>",
+        "text_alignment": "center",
+        "color_scheme": "surface",
+        "narrow": true,
+        "button_label": "View FAQ",
+        "button_url": "/pages/faq",
+        "button_style": "outline"
+      }
+    }
+  },
+  "order": ["banner", "contact", "faq_prompt"]
+}

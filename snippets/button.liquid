@@ -1,0 +1,93 @@
+{% comment %}
+  button.liquid
+  Renders a button or link styled as a button.
+
+  Usage:
+    {%- render 'button',
+      label: 'Shop now',
+      url: routes.all_products_collection_url,
+      variant: 'primary',
+      size: 'lg',
+      icon: 'arrow-right',
+      icon_position: 'after'
+    -%}
+
+    {%- render 'button',
+      label: 'Add to cart',
+      type: 'submit',
+      variant: 'primary',
+      full_width: true,
+      loading: true
+    -%}
+
+  Parameters:
+    label         {string}   Required. Button text.
+    url           {string}   Optional. If provided, renders an <a> tag; otherwise <button>.
+    variant       {string}   Optional. 'primary' (default), 'secondary', 'outline', 'ghost', 'danger'.
+    size          {string}   Optional. 'sm', 'md' (default), 'lg'.
+    type          {string}   Optional. Button type attribute: 'button' (default), 'submit', 'reset'.
+    full_width    {boolean}  Optional. Adds .button--full class.
+    icon          {string}   Optional. Icon name from icon.liquid.
+    icon_position {string}   Optional. 'before' or 'after' (default).
+    icon_size     {number}   Optional. Icon size px. Default: 18.
+    disabled      {boolean}  Optional. Disables the button.
+    loading       {boolean}  Optional. Shows loading state.
+    class         {string}   Optional. Additional CSS classes.
+    attrs         {string}   Optional. Raw HTML attributes string.
+{% endcomment %}
+
+{%- liquid
+  assign btn_variant       = variant       | default: 'primary'
+  assign btn_size          = size          | default: 'md'
+  assign btn_type          = type          | default: 'button'
+  assign btn_icon_pos      = icon_position | default: 'after'
+  assign btn_icon_size     = icon_size     | default: 18
+  assign btn_extra_classes = class         | default: ''
+
+  assign btn_classes = 'button button--' | append: btn_variant
+  if btn_size != 'md'
+    assign btn_classes = btn_classes | append: ' button--' | append: btn_size
+  endif
+  if full_width
+    assign btn_classes = btn_classes | append: ' button--full'
+  endif
+  if loading
+    assign btn_classes = btn_classes | append: ' is-loading'
+  endif
+  if btn_extra_classes != ''
+    assign btn_classes = btn_classes | append: ' ' | append: btn_extra_classes
+  endif
+-%}
+
+{%- if url -%}
+  <a
+    href="{{ url }}"
+    class="{{ btn_classes }}"
+    {%- if disabled %} aria-disabled="true" tabindex="-1"{% endif %}
+    {{ attrs }}
+  >
+{%- else -%}
+  <button
+    type="{{ btn_type }}"
+    class="{{ btn_classes }}"
+    {%- if disabled or loading %} disabled{% endif %}
+    {{ attrs }}
+  >
+{%- endif -%}
+
+  {%- if loading -%}
+    <span class="loading-spinner loading-spinner--sm" aria-hidden="true"></span>
+    <span class="visually-hidden">{{ 'accessibility.loading' | t }}</span>
+  {%- else -%}
+    {%- if icon != blank and btn_icon_pos == 'before' -%}
+      {%- render 'icon', name: icon, size: btn_icon_size -%}
+    {%- endif -%}
+
+    <span>{{ label }}</span>
+
+    {%- if icon != blank and btn_icon_pos == 'after' -%}
+      {%- render 'icon', name: icon, size: btn_icon_size -%}
+    {%- endif -%}
+  {%- endif -%}
+
+{%- if url -%}</a>{%- else -%}</button>{%- endif -%}

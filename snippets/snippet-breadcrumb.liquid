@@ -1,0 +1,150 @@
+{% comment %}
+  snippet-breadcrumb.liquid
+  Lightweight breadcrumb trail for static pages, articles, and blog indexes.
+  Outputs schema.org BreadcrumbList microdata.
+
+  This snippet is optimized for content/static page contexts (page, blog, article).
+  For more complex product/collection breadcrumbs, use snippets/breadcrumbs.liquid.
+
+  Usage:
+    {%- render 'snippet-breadcrumb' -%}
+
+  No parameters required. Reads template context automatically.
+  Optionally pass:
+    page_title_override {string} Override the last breadcrumb label.
+{% endcomment %}
+
+{%- liquid
+  assign crumb_title = page_title_override | default: ''
+-%}
+
+<nav class="breadcrumb" aria-label="{{ 'accessibility.breadcrumbs' | t }}">
+  <ol
+    class="breadcrumb__list"
+    role="list"
+    itemscope
+    itemtype="https://schema.org/BreadcrumbList"
+  >
+    <li
+      class="breadcrumb__item"
+      itemprop="itemListElement"
+      itemscope
+      itemtype="https://schema.org/ListItem"
+    >
+      <a class="breadcrumb__link" href="{{ routes.root_url }}" itemprop="item">
+        <span itemprop="name">{{ 'breadcrumbs.home' | t }}</span>
+      </a>
+      <meta itemprop="position" content="1">
+      <span class="breadcrumb__separator" aria-hidden="true">/</span>
+    </li>
+
+    {%- if template.name == 'article' -%}
+      <li
+        class="breadcrumb__item"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+      >
+        <a class="breadcrumb__link" href="{{ blog.url }}" itemprop="item">
+          <span itemprop="name">{{ blog.title | escape }}</span>
+        </a>
+        <meta itemprop="position" content="2">
+        <span class="breadcrumb__separator" aria-hidden="true">/</span>
+      </li>
+      <li
+        class="breadcrumb__item breadcrumb__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ crumb_title | default: article.title | escape }}</span>
+        <meta itemprop="item" content="{{ article.url | prepend: shop.url }}">
+        <meta itemprop="position" content="3">
+      </li>
+
+    {%- elsif template.name == 'blog' -%}
+      <li
+        class="breadcrumb__item breadcrumb__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ crumb_title | default: blog.title | escape }}</span>
+        <meta itemprop="item" content="{{ blog.url | prepend: shop.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif template.name == 'page' -%}
+      <li
+        class="breadcrumb__item breadcrumb__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ crumb_title | default: page.title | escape }}</span>
+        <meta itemprop="item" content="{{ page.url | prepend: shop.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+
+    {%- elsif template.name == 'policy' -%}
+      <li
+        class="breadcrumb__item breadcrumb__item--current"
+        itemprop="itemListElement"
+        itemscope
+        itemtype="https://schema.org/ListItem"
+        aria-current="page"
+      >
+        <span itemprop="name">{{ crumb_title | default: policy.title | escape }}</span>
+        <meta itemprop="item" content="{{ policy.url | prepend: shop.url }}">
+        <meta itemprop="position" content="2">
+      </li>
+    {%- endif -%}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumb {
+    padding-block: var(--space-3);
+  }
+
+  .breadcrumb__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .breadcrumb__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .breadcrumb__link {
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .breadcrumb__link:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .breadcrumb__separator {
+    color: var(--color-border);
+    user-select: none;
+  }
+
+  .breadcrumb__item--current {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-medium);
+  }
+</style>
