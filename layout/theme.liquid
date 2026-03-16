@@ -1,0 +1,103 @@
+<!doctype html>
+<html
+  lang="{{ request.locale.iso_code }}"
+  dir="{% if request.locale.iso_code == 'ar' or request.locale.iso_code == 'he' %}rtl{% else %}ltr{% endif %}"
+  class="no-js"
+>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_brand_primary }}">
+
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
+
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
+
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: number: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
+
+    {%- render 'meta-tags' -%}
+
+    {{ content_for_header }}
+
+    {{- 'tokens.css' | asset_url | stylesheet_tag -}}
+    {{- 'base.css' | asset_url | stylesheet_tag -}}
+    {{- 'theme.css' | asset_url | stylesheet_tag -}}
+
+    {%- comment -%}
+      Section-scoped CSS is injected by Shopify per section render.
+      Additional page-level stylesheets are loaded via content_for_header.
+    {%- endcomment -%}
+
+    {%- comment -%} Shopify font face declarations {%- endcomment -%}
+    {%- unless settings.type_body_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+    {%- endunless -%}
+    {%- unless settings.type_header_font.system? -%}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+    {%- endunless -%}
+
+    {%- comment -%} Custom CSS from theme settings {%- endcomment -%}
+    {%- if settings.custom_css != blank -%}
+      <style>{{ settings.custom_css }}</style>
+    {%- endif -%}
+
+    {%- comment -%} Custom head scripts from theme settings — agent: analytics {%- endcomment -%}
+    {%- if settings.custom_head_scripts != blank -%}
+      {{ settings.custom_head_scripts }}
+    {%- endif -%}
+
+    <script>
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
+
+  <body
+    id="body"
+    class="
+      template-{{ template.name | handleize }}
+      {%- if template.suffix %} template-{{ template.name | handleize }}-{{ template.suffix | handleize }}{% endif %}
+      {%- if customer %} customer-logged-in{% endif %}
+      {%- if settings.show_announcement_bar %} has-announcement-bar{% endif %}
+    "
+  >
+
+    {%- comment -%} Skip navigation for screen readers {%- endcomment -%}
+    <a class="skip-to-content-link button visually-hidden" href="#MainContent">
+      {{ 'accessibility.skip_to_content' | t }}
+    </a>
+
+    {%- sections 'header-group' -%}
+
+    <main id="MainContent" class="site-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
+
+    {%- sections 'footer-group' -%}
+
+    {%- comment -%}
+      EXTENSION POINT: Global overlays, modals, and drawers (cart drawer, search modal, etc.)
+      should be rendered here by their respective agents before closing </body>.
+    {%- endcomment -%}
+
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
+
+    {{- 'theme.js' | asset_url | script_tag -}}
+
+    {%- comment -%}
+      EXTENSION POINT: Additional deferred scripts (analytics, chat widgets, etc.)
+      should be appended here. Do NOT add tracking pixels or third-party scripts in this file.
+    {%- endcomment -%}
+
+  </body>
+</html>

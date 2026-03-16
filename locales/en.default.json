@@ -1,0 +1,97 @@
+{
+  "general": {
+    "pagination": {
+      "page": "Page {{ number }}",
+      "next": "Next",
+      "previous": "Previous"
+    }
+  },
+
+  "accessibility": {
+    "skip_to_content": "Skip to content",
+    "announcement_bar": "Announcement",
+    "main_nav": "Main navigation",
+    "breadcrumbs": "Breadcrumb",
+    "open_menu": "Open navigation menu",
+    "close_menu": "Close navigation menu",
+    "cart": "Cart",
+    "search": "Search",
+    "account": "My account",
+    "login": "Log in",
+    "logout": "Log out",
+    "loading": "Loading",
+    "social_links": "Social media links",
+    "payment_methods": "Accepted payment methods",
+    "current_price": "Current price",
+    "compare_price": "Original price"
+  },
+
+  "footer": {
+    "copyright": "All rights reserved."
+  },
+
+  "breadcrumbs": {
+    "home": "Home"
+  },
+
+  "products": {
+    "product": {
+      "sold_out": "Sold out",
+      "on_sale": "Sale",
+      "from_price": "From",
+      "add_to_cart": "Add to cart",
+      "sold_out_button": "Sold out",
+      "quantity": "Quantity",
+      "increase_quantity": "Increase quantity for {{ product }}",
+      "decrease_quantity": "Decrease quantity for {{ product }}"
+    }
+  },
+
+  "cart": {
+    "title": "Your cart",
+    "empty": "Your cart is empty",
+    "item_count": {
+      "one": "{{ count }} item",
+      "other": "{{ count }} items"
+    },
+    "checkout": "Checkout",
+    "continue_shopping": "Continue shopping",
+    "remove": "Remove",
+    "taxes_and_shipping_at_checkout": "Taxes and shipping calculated at checkout"
+  },
+
+  "account": {
+    "login": {
+      "title": "Log in",
+      "submit": "Log in",
+      "forgot_password": "Forgot your password?"
+    },
+    "register": {
+      "title": "Create account",
+      "submit": "Create account"
+    }
+  },
+
+  "404": {
+    "title": "Page not found",
+    "message": "The page you were looking for doesn't exist.",
+    "cta": "Continue shopping"
+  },
+
+  "search": {
+    "placeholder": "Search",
+    "submit": "Search",
+    "no_results": "No results for \"{{ terms }}\"",
+    "results_count": {
+      "one": "{{ count }} result for \"{{ terms }}\"",
+      "other": "{{ count }} results for \"{{ terms }}\""
+    }
+  },
+
+  "newsletter": {
+    "label": "Email address",
+    "submit": "Subscribe",
+    "success": "Thanks for subscribing!",
+    "error": "Please enter a valid email address."
+  }
+}

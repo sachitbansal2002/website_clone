@@ -1,0 +1,14 @@
+{
+  "sections": {
+    "announcement-bar": {
+      "type": "announcement-bar",
+      "disabled": true,
+      "settings": {}
+    },
+    "main": {
+      "type": "main-home",
+      "settings": {}
+    }
+  },
+  "order": ["announcement-bar", "main"]
+}
