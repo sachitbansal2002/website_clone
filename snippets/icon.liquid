@@ -1,0 +1,215 @@
+{% comment %}
+  icon.liquid
+  Renders an inline SVG icon by name.
+
+  Usage:
+    {%- render 'icon', name: 'cart', size: 20 -%}
+    {%- render 'icon', name: 'chevron-down', size: 14, class: 'my-custom-class' -%}
+
+  Parameters:
+    name   {string}  Required. Icon identifier (see list below).
+    size   {number}  Optional. Width and height in px. Default: 24.
+    class  {string}  Optional. Additional CSS class names.
+    title  {string}  Optional. Accessible title for decorative icons that need a label.
+
+  Available icons:
+    Navigation:   menu, close, chevron-down, chevron-up, chevron-left, chevron-right, arrow-right, arrow-left
+    Commerce:     cart, bag, search, heart, star, star-half, star-empty
+    Account:      account, lock, logout
+    Media:        play, pause, volume, volume-mute
+    Social:       instagram, facebook, twitter, tiktok, youtube
+    UI:           check, check-circle, x-circle, info, warning, plus, minus, external-link, copy, share
+    Brand:        logo-mark (site-specific placeholder)
+
+  EXTENSION POINT: Add new icons to the {% case %} block below.
+  Keep SVG paths minimal (no unnecessary attributes). Use currentColor for fill/stroke.
+{% endcomment %}
+
+{%- liquid
+  assign icon_size = size | default: 24
+  assign icon_class = class | default: ''
+-%}
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  width="{{ icon_size }}"
+  height="{{ icon_size }}"
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  class="icon icon--{{ name }}{% if icon_class != '' %} {{ icon_class }}{% endif %}"
+  aria-hidden="{% if title %}false{% else %}true{% endif %}"
+  focusable="false"
+  role="{% if title %}img{% else %}presentation{% endif %}"
+  {%- if title %} aria-label="{{ title }}"{% endif -%}
+>
+  {%- if title -%}<title>{{ title }}</title>{%- endif -%}
+
+  {%- case name -%}
+
+    {%- comment -%} ——— Navigation ——— {%- endcomment -%}
+    {%- when 'menu' -%}
+      <line x1="3" y1="12" x2="21" y2="12"/>
+      <line x1="3" y1="6"  x2="21" y2="6"/>
+      <line x1="3" y1="18" x2="21" y2="18"/>
+
+    {%- when 'close' -%}
+      <line x1="18" y1="6"  x2="6"  y2="18"/>
+      <line x1="6"  y1="6"  x2="18" y2="18"/>
+
+    {%- when 'chevron-down' -%}
+      <polyline points="6 9 12 15 18 9"/>
+
+    {%- when 'chevron-up' -%}
+      <polyline points="18 15 12 9 6 15"/>
+
+    {%- when 'chevron-left' -%}
+      <polyline points="15 18 9 12 15 6"/>
+
+    {%- when 'chevron-right' -%}
+      <polyline points="9 18 15 12 9 6"/>
+
+    {%- when 'arrow-right' -%}
+      <line x1="5" y1="12" x2="19" y2="12"/>
+      <polyline points="12 5 19 12 12 19"/>
+
+    {%- when 'arrow-left' -%}
+      <line x1="19" y1="12" x2="5" y2="12"/>
+      <polyline points="12 19 5 12 12 5"/>
+
+    {%- comment -%} ——— Commerce ——— {%- endcomment -%}
+    {%- when 'cart' -%}
+      <circle cx="9"  cy="21" r="1"/>
+      <circle cx="20" cy="21" r="1"/>
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+
+    {%- when 'bag' -%}
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+      <line x1="3" y1="6" x2="21" y2="6"/>
+      <path d="M16 10a4 4 0 0 1-8 0"/>
+
+    {%- when 'search' -%}
+      <circle cx="11" cy="11" r="8"/>
+      <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+
+    {%- when 'heart' -%}
+      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+
+    {%- when 'star' -%}
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" fill="currentColor" stroke="none"/>
+
+    {%- when 'star-half' -%}
+      <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77V2z" fill="currentColor" stroke="none"/>
+      <path d="M12 2L8.91 8.26 2 9.27l5 4.87L5.82 21.02 12 17.77V2z"/>
+
+    {%- when 'star-empty' -%}
+      <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
+
+    {%- comment -%} ——— Account ——— {%- endcomment -%}
+    {%- when 'account' -%}
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+      <circle cx="12" cy="7" r="4"/>
+
+    {%- when 'lock' -%}
+      <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+      <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+
+    {%- when 'logout' -%}
+      <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+      <polyline points="16 17 21 12 16 7"/>
+      <line x1="21" y1="12" x2="9" y2="12"/>
+
+    {%- comment -%} ——— Media ——— {%- endcomment -%}
+    {%- when 'play' -%}
+      <polygon points="5 3 19 12 5 21 5 3" fill="currentColor" stroke="none"/>
+
+    {%- when 'pause' -%}
+      <rect x="6"  y="4" width="4" height="16" fill="currentColor" stroke="none"/>
+      <rect x="14" y="4" width="4" height="16" fill="currentColor" stroke="none"/>
+
+    {%- when 'volume' -%}
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+
+    {%- when 'volume-mute' -%}
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      <line x1="23" y1="9"  x2="17" y2="15"/>
+      <line x1="17" y1="9"  x2="23" y2="15"/>
+
+    {%- comment -%} ——— Social ——— {%- endcomment -%}
+    {%- when 'instagram' -%}
+      <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+      <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/>
+      <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+
+    {%- when 'facebook' -%}
+      <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
+
+    {%- when 'twitter' -%}
+      <path d="M4 4l16 16M4 20 20 4" stroke-width="2.5"/>
+
+    {%- when 'tiktok' -%}
+      <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>
+
+    {%- when 'youtube' -%}
+      <path d="M22.54 6.42a2.78 2.78 0 0 0-1.95-1.96C18.88 4 12 4 12 4s-6.88 0-8.59.46a2.78 2.78 0 0 0-1.95 1.96A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.41 19.6C5.12 20 12 20 12 20s6.88 0 8.59-.46a2.78 2.78 0 0 0 1.95-1.95A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/>
+      <polygon points="9.75 15.02 15.5 12 9.75 8.98 9.75 15.02" fill="currentColor" stroke="none"/>
+
+    {%- comment -%} ——— UI ——— {%- endcomment -%}
+    {%- when 'check' -%}
+      <polyline points="20 6 9 17 4 12"/>
+
+    {%- when 'check-circle' -%}
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+      <polyline points="22 4 12 14.01 9 11.01"/>
+
+    {%- when 'x-circle' -%}
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="15" y1="9" x2="9"  y2="15"/>
+      <line x1="9"  y1="9" x2="15" y2="15"/>
+
+    {%- when 'info' -%}
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+
+    {%- when 'warning' -%}
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+      <line x1="12" y1="9"  x2="12" y2="13"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+
+    {%- when 'plus' -%}
+      <line x1="12" y1="5" x2="12" y2="19"/>
+      <line x1="5" y1="12" x2="19" y2="12"/>
+
+    {%- when 'minus' -%}
+      <line x1="5" y1="12" x2="19" y2="12"/>
+
+    {%- when 'external-link' -%}
+      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+      <polyline points="15 3 21 3 21 9"/>
+      <line x1="10" y1="14" x2="21" y2="3"/>
+
+    {%- when 'copy' -%}
+      <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+
+    {%- when 'share' -%}
+      <circle cx="18" cy="5"  r="3"/>
+      <circle cx="6"  cy="12" r="3"/>
+      <circle cx="18" cy="19" r="3"/>
+      <line x1="8.59"  y1="13.51" x2="15.42" y2="17.49"/>
+      <line x1="15.41" y1="6.51"  x2="8.59"  y2="10.49"/>
+
+    {%- else -%}
+      {%- comment -%} Fallback: question mark for unknown icon names {%- endcomment -%}
+      <circle cx="12" cy="12" r="10"/>
+      <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
+      <line x1="12" y1="17" x2="12.01" y2="17"/>
+
+  {%- endcase -%}
+</svg>

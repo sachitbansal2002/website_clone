@@ -1,127 +1,103 @@
 <!doctype html>
-<html lang="{{ request.locale.iso_code }}" dir="{{ settings.text_direction | default: 'ltr' }}">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="{{ settings.color_primary | default: '#1a1a2e' }}">
+<html
+  lang="{{ request.locale.iso_code }}"
+  dir="{% if request.locale.iso_code == 'ar' or request.locale.iso_code == 'he' %}rtl{% else %}ltr{% endif %}"
+  class="no-js"
+>
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ settings.color_brand_primary }}">
 
-  {%- if settings.favicon != blank -%}
-    <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
-  {%- endif -%}
+    {%- if page_description -%}
+      <meta name="description" content="{{ page_description | escape }}">
+    {%- endif -%}
 
-  <title>
-    {{ page_title }}
-    {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif %}
-    {%- if current_page != 1 %} &ndash; Page {{ current_page }}{% endif %}
-    {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless %}
-  </title>
+    {%- if settings.favicon != blank -%}
+      <link rel="icon" type="image/png" href="{{ settings.favicon | image_url: width: 32, height: 32 }}">
+    {%- endif -%}
 
-  {%- if page_description -%}
-    <meta name="description" content="{{ page_description | escape }}">
-  {%- endif -%}
+    <title>
+      {{ page_title }}
+      {%- if current_tags %} &ndash; tagged "{{ current_tags | join: ', ' }}"{% endif -%}
+      {%- if current_page != 1 %} &ndash; {{ 'general.pagination.page' | t: number: current_page }}{% endif -%}
+      {%- unless page_title contains shop.name %} &ndash; {{ shop.name }}{% endunless -%}
+    </title>
 
-  {%- comment %} Canonical & hreflang {%- endcomment %}
-  <link rel="canonical" href="{{ canonical_url }}">
+    {%- render 'meta-tags' -%}
 
-  {%- comment %} Open Graph {%- endcomment %}
-  {{ content_for_header }}
+    {{ content_for_header }}
 
-  {%- comment -%}
-    ── CSS Custom Properties injected from Theme Settings ──────────────────
-    Future: generate this from settings_data.json via a snippet.
-    For now, hard-coded defaults from settings_schema.
-  {%- endcomment -%}
-  <style>
-    :root {
-      --color-primary:      {{ settings.color_primary | default: '#1a1a2e' }};
-      --color-accent:       {{ settings.color_accent | default: '#e94560' }};
-      --color-accent-hover: {{ settings.color_accent_hover | default: '#c73652' }};
-      --color-success:      {{ settings.color_success | default: '#0f9b58' }};
-      --color-background:   {{ settings.color_background | default: '#ffffff' }};
-      --color-surface:      {{ settings.color_surface | default: '#f9fafb' }};
-      --color-border:       {{ settings.color_border | default: '#e5e7eb' }};
-      --color-text:         {{ settings.color_text | default: '#1a1a2e' }};
-      --color-text-subdued: {{ settings.color_text_subdued | default: '#6b7280' }};
-    }
-  </style>
+    {{- 'tokens.css' | asset_url | stylesheet_tag -}}
+    {{- 'base.css' | asset_url | stylesheet_tag -}}
+    {{- 'theme.css' | asset_url | stylesheet_tag -}}
 
-  {%- comment %} Base stylesheet {%- endcomment %}
-  {{ 'base.css' | asset_url | stylesheet_tag }}
+    {%- comment -%}
+      Section-scoped CSS is injected by Shopify per section render.
+      Additional page-level stylesheets are loaded via content_for_header.
+    {%- endcomment -%}
 
-  {%- comment %} Cart stylesheet — loaded globally (drawer is always in DOM) {%- endcomment %}
-  {{ 'cart.css' | asset_url | stylesheet_tag }}
+    {%- comment -%} Shopify font face declarations {%- endcomment -%}
+    {%- unless settings.type_body_font.system? -%}
+      <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
+      {{ settings.type_body_font | font_face: font_display: 'swap' }}
+    {%- endunless -%}
+    {%- unless settings.type_header_font.system? -%}
+      {{ settings.type_header_font | font_face: font_display: 'swap' }}
+    {%- endunless -%}
 
-  {%- comment %} Preconnect for fonts {%- endcomment %}
-  <link rel="preconnect" href="https://fonts.shopifycdn.com" crossorigin>
-</head>
+    {%- comment -%} Custom CSS from theme settings {%- endcomment -%}
+    {%- if settings.custom_css != blank -%}
+      <style>{{ settings.custom_css }}</style>
+    {%- endif -%}
 
-<body class="template-{{ template.name }}{% if template.suffix %}-{{ template.suffix }}{% endif %}">
+    {%- comment -%} Custom head scripts from theme settings — agent: analytics {%- endcomment -%}
+    {%- if settings.custom_head_scripts != blank -%}
+      {{ settings.custom_head_scripts }}
+    {%- endif -%}
 
-  <a class="skip-to-content-link" href="#MainContent">
-    Skip to content
-  </a>
+    <script>
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+    </script>
+  </head>
 
-  {%- comment -%}
-    ── Site Header ─────────────────────────────────────────────────────────
-    Ownership: Header Agent (separate branch).
-    This minimal header is a placeholder; the Header Agent will replace it.
-    The cart icon bubble must remain at `#cart-icon-bubble` for cart.js to work.
-  {%- endcomment -%}
-  <header class="site-header" id="SiteHeader" role="banner">
-    <div class="site-header__inner page-width">
-      <a href="{{ routes.root_url }}" class="site-header__logo">
-        {%- if settings.logo != blank -%}
-          <img
-            src="{{ settings.logo | image_url: width: 200 }}"
-            alt="{{ shop.name | escape }}"
-            width="{{ settings.logo.width | at_most: 200 }}"
-            height="{{ settings.logo.height | times: 200 | divided_by: settings.logo.width | round }}"
-            loading="eager"
-          >
-        {%- else -%}
-          {{ shop.name }}
-        {%- endif -%}
-      </a>
+  <body
+    id="body"
+    class="
+      template-{{ template.name | handleize }}
+      {%- if template.suffix %} template-{{ template.name | handleize }}-{{ template.suffix | handleize }}{% endif %}
+      {%- if customer %} customer-logged-in{% endif %}
+      {%- if settings.show_announcement_bar %} has-announcement-bar{% endif %}
+    "
+  >
 
-      {%- comment -%} Cart icon — keeps id="cart-icon-bubble" for cart.js {%- endcomment -%}
-      <nav class="site-header__actions" aria-label="Header actions">
-        {%- section 'cart-icon-bubble' -%}
-      </nav>
-    </div>
-  </header>
+    {%- comment -%} Skip navigation for screen readers {%- endcomment -%}
+    <a class="skip-to-content-link button visually-hidden" href="#MainContent">
+      {{ 'accessibility.skip_to_content' | t }}
+    </a>
 
-  {%- comment -%}
-    ── Cart Drawer ──────────────────────────────────────────────────────────
-    Always rendered in the DOM on every page.
-    Visibility is controlled via aria-expanded and CSS transforms.
-    Ownership: Cart Agent (this file).
-  {%- endcomment -%}
-  {%- section 'cart-drawer' -%}
+    {%- sections 'header-group' -%}
 
-  {%- comment -%} Main content {%- endcomment -%}
-  <main id="MainContent" role="main" tabindex="-1">
-    {{ content_for_layout }}
-  </main>
+    <main id="MainContent" class="site-main" role="main" tabindex="-1">
+      {{ content_for_layout }}
+    </main>
 
-  {%- comment -%}
-    ── Site Footer ─────────────────────────────────────────────────────────
-    Ownership: Footer Agent (separate branch). Placeholder below.
-  {%- endcomment -%}
-  <footer class="site-footer" role="contentinfo">
-    <div class="page-width">
-      <p>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}</p>
-    </div>
-  </footer>
+    {%- sections 'footer-group' -%}
 
-  {%- comment -%} Cart JavaScript {%- endcomment -%}
-  <script src="{{ 'cart.js' | asset_url }}" defer></script>
+    {%- comment -%}
+      EXTENSION POINT: Global overlays, modals, and drawers (cart drawer, search modal, etc.)
+      should be rendered here by their respective agents before closing </body>.
+    {%- endcomment -%}
 
-  {%- comment -%}
-    ── Tracking / Analytics injection point ─────────────────────────────────
-    Future pixel scripts (GA4, Meta Pixel, TikTok Pixel, etc.) are injected
-    here by the Tracking Agent. Do NOT add tracking code in this file.
-    <!-- analytics-scripts:inject -->
-  {%- endcomment -%}
+    <div id="overlay" class="overlay" aria-hidden="true"></div>
 
-</body>
+    {{- 'theme.js' | asset_url | script_tag -}}
+
+    {%- comment -%}
+      EXTENSION POINT: Additional deferred scripts (analytics, chat widgets, etc.)
+      should be appended here. Do NOT add tracking pixels or third-party scripts in this file.
+    {%- endcomment -%}
+
+  </body>
 </html>

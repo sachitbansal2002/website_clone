@@ -1,0 +1,134 @@
+{% comment %}
+  quantity-selector.liquid
+  Renders an accessible +/- quantity input.
+
+  Usage:
+    {%- render 'quantity-selector',
+      id: 'product-quantity',
+      name: 'quantity',
+      value: 1,
+      min: 1,
+      max: product.selected_or_first_available_variant.inventory_quantity
+    -%}
+
+  Parameters:
+    id     {string}  Required. Unique ID for the input element.
+    name   {string}  Required. Form field name (usually 'quantity').
+    value  {number}  Optional. Current value. Default: 1.
+    min    {number}  Optional. Minimum value. Default: 1.
+    max    {number}  Optional. Maximum value. Default: blank (no max).
+    label  {string}  Optional. Accessible label override.
+{% endcomment %}
+
+{%- liquid
+  assign qty_value = value | default: 1
+  assign qty_min   = min   | default: 1
+  assign qty_id    = id    | default: 'quantity'
+  assign qty_label = label | default: 'products.product.quantity' | t
+-%}
+
+<div class="quantity-selector" data-quantity-selector>
+  <label for="{{ qty_id }}" class="quantity-selector__label visually-hidden">
+    {{ qty_label }}
+  </label>
+
+  <button
+    type="button"
+    class="quantity-selector__btn quantity-selector__btn--minus"
+    data-qty-minus
+    aria-label="{{ 'products.product.decrease_quantity' | t: product: '' }}"
+    {% if qty_value <= qty_min %}disabled{% endif %}
+  >
+    <span aria-hidden="true">
+      {%- render 'icon', name: 'minus', size: 16 -%}
+    </span>
+  </button>
+
+  <input
+    id="{{ qty_id }}"
+    type="number"
+    name="{{ name }}"
+    value="{{ qty_value }}"
+    min="{{ qty_min }}"
+    {% if max != blank %}max="{{ max }}"{% endif %}
+    class="quantity-selector__input"
+    inputmode="numeric"
+    pattern="[0-9]*"
+    autocomplete="off"
+    data-qty-input
+  >
+
+  <button
+    type="button"
+    class="quantity-selector__btn quantity-selector__btn--plus"
+    data-qty-plus
+    aria-label="{{ 'products.product.increase_quantity' | t: product: '' }}"
+    {% if max != blank and qty_value >= max %}disabled{% endif %}
+  >
+    <span aria-hidden="true">
+      {%- render 'icon', name: 'plus', size: 16 -%}
+    </span>
+  </button>
+</div>
+
+<style>
+  .quantity-selector {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-surface-raised);
+    height: 44px;
+  }
+
+  .quantity-selector__btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-primary);
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .quantity-selector__btn:hover:not(:disabled) {
+    background-color: var(--color-neutral-100);
+  }
+
+  .quantity-selector__btn:disabled {
+    color: var(--color-text-disabled);
+    cursor: not-allowed;
+  }
+
+  .quantity-selector__input {
+    width: 48px;
+    text-align: center;
+    border: none;
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    background: transparent;
+    font-size: var(--font-size-md);
+    font-family: inherit;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    -moz-appearance: textfield;
+    appearance: textfield;
+    padding: 0;
+  }
+
+  .quantity-selector__input::-webkit-inner-spin-button,
+  .quantity-selector__input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .quantity-selector__input:focus {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: -2px;
+  }
+</style>

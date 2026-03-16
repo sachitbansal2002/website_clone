@@ -1,0 +1,111 @@
+{% comment %}
+  trust-badges.liquid
+  Renders a strip of trust badges sourced from metaobject references.
+  Falls back to a schema-driven block list if no metaobject data is set.
+
+  Usage:
+    {%- render 'trust-badges', badges: product.metafields.custom.badge_list.value -%}
+    {%- render 'trust-badges', badges: collection.metafields.custom.badge_list.value -%}
+
+  Parameters:
+    badges    {array of metaobject entries}  Optional. From `custom.badge_list` metaobject list.
+    class     {string}                       Optional. Wrapper class override.
+{% endcomment %}
+
+{%- if badges != blank -%}
+
+  <div class="trust-badges{% if class != blank %} {{ class }}{% endif %}" aria-label="{{ 'products.product.trust_badges' | t }}">
+    <ul class="trust-badges__list" role="list">
+      {%- for badge in badges -%}
+        {%- liquid
+          assign badge_label   = badge.fields.label.value
+          assign badge_icon    = badge.fields.icon.value
+          assign badge_alt     = badge.fields.icon_alt_text.value | default: badge_label
+          assign badge_tooltip = badge.fields.tooltip.value
+        -%}
+
+        {%- if badge_label != blank -%}
+          <li
+            class="trust-badges__item"
+            {%- if badge_tooltip != blank %} title="{{ badge_tooltip | escape }}"{% endif %}
+          >
+            {%- if badge_icon != blank -%}
+              <span class="trust-badges__icon" aria-hidden="true">
+                {{
+                  badge_icon
+                  | image_url: width: 48
+                  | image_tag:
+                    alt: badge_alt,
+                    width: 24,
+                    height: 24,
+                    loading: 'lazy',
+                    class: 'trust-badges__icon-img'
+                }}
+              </span>
+            {%- else -%}
+              <span class="trust-badges__icon trust-badges__icon--fallback" aria-hidden="true">
+                {%- render 'icon', name: 'check-circle', size: 20 -%}
+              </span>
+            {%- endif -%}
+            <span class="trust-badges__label">{{ badge_label }}</span>
+          </li>
+        {%- endif -%}
+
+      {%- endfor -%}
+    </ul>
+  </div>
+
+{%- endif -%}
+
+<style>
+  .trust-badges {
+    padding: var(--space-4) 0;
+  }
+
+  .trust-badges__list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-4) var(--space-6);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .trust-badges__item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: default;
+  }
+
+  .trust-badges__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: var(--color-brand-primary);
+  }
+
+  .trust-badges__icon-img {
+    display: block;
+    object-fit: contain;
+  }
+
+  .trust-badges__label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    white-space: nowrap;
+  }
+
+  @media screen and (max-width: 749px) {
+    .trust-badges__list {
+      gap: var(--space-3) var(--space-4);
+    }
+
+    .trust-badges__label {
+      font-size: var(--font-size-xs);
+    }
+  }
+</style>
