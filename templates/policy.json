@@ -1,0 +1,13 @@
+{
+  "sections": {
+    "policy": {
+      "type": "section-policy-content",
+      "settings": {
+        "show_last_updated": true,
+        "show_contact_link": true,
+        "contact_url": "/pages/contact"
+      }
+    }
+  },
+  "order": ["policy"]
+}

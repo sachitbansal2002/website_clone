@@ -1,0 +1,147 @@
+{% comment %}
+  snippet-share-buttons.liquid
+  Social share buttons for articles and products.
+
+  Usage:
+    {%- render 'snippet-share-buttons',
+      url: article.url,
+      title: article.title,
+      description: article.excerpt_or_content | strip_html | truncate: 120
+    -%}
+
+  Parameters:
+    url         {string}  Required. The URL to share (should be absolute).
+    title       {string}  Optional. Page title for the share payload.
+    description {string}  Optional. Description for platforms that support it.
+    label       {string}  Optional. Label above the buttons. Defaults to locale string.
+    show_label  {boolean} Optional. Show the label. Default: true.
+    class       {string}  Optional. Extra CSS classes on the wrapper.
+{% endcomment %}
+
+{%- liquid
+  assign share_url   = url   | default: canonical_url | url_encode
+  assign share_title = title | default: page_title    | url_encode
+  assign share_desc  = description | default: '' | url_encode
+
+  assign show_share_label = show_label | default: true
+  assign share_label_text = label | default: 'share.label' | t
+-%}
+
+<div class="share-buttons{% if class != blank %} {{ class }}{% endif %}">
+  {%- if show_share_label -%}
+    <p class="share-buttons__label">{{ share_label_text }}</p>
+  {%- endif -%}
+
+  <ul class="share-buttons__list" role="list">
+    <li class="share-buttons__item">
+      <a
+        href="https://www.facebook.com/sharer/sharer.php?u={{ share_url }}"
+        class="share-buttons__link share-buttons__link--facebook"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{{ 'share.facebook' | t }}"
+      >
+        {%- render 'icon', name: 'facebook', size: 18 -%}
+        <span class="share-buttons__link-text">{{ 'share.facebook' | t }}</span>
+      </a>
+    </li>
+
+    <li class="share-buttons__item">
+      <a
+        href="https://twitter.com/intent/tweet?url={{ share_url }}&text={{ share_title }}"
+        class="share-buttons__link share-buttons__link--twitter"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="{{ 'share.twitter' | t }}"
+      >
+        {%- render 'icon', name: 'twitter', size: 18 -%}
+        <span class="share-buttons__link-text">{{ 'share.twitter' | t }}</span>
+      </a>
+    </li>
+
+    <li class="share-buttons__item">
+      <button
+        class="share-buttons__link share-buttons__link--copy"
+        type="button"
+        data-share-copy="{{ url | default: canonical_url }}"
+        aria-label="{{ 'share.copy_link' | t }}"
+      >
+        {%- render 'icon', name: 'copy', size: 18 -%}
+        <span class="share-buttons__link-text">{{ 'share.copy_link' | t }}</span>
+      </button>
+    </li>
+  </ul>
+</div>
+
+<style>
+  .share-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+  }
+
+  .share-buttons__label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: var(--letter-spacing-wide);
+  }
+
+  .share-buttons__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .share-buttons__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .share-buttons__link:hover {
+    background-color: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+    color: var(--color-text-inverse);
+  }
+
+  .share-buttons__link-text {
+    white-space: nowrap;
+  }
+
+  .share-buttons__link--copy[data-copied="true"] .share-buttons__link-text::after {
+    content: " ✓";
+  }
+</style>
+
+<script>
+  (function () {
+    document.querySelectorAll('[data-share-copy]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var copyUrl = btn.getAttribute('data-share-copy');
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(copyUrl).then(function () {
+            btn.setAttribute('data-copied', 'true');
+            setTimeout(function () { btn.removeAttribute('data-copied'); }, 2000);
+          });
+        }
+      });
+    });
+  })();
+</script>

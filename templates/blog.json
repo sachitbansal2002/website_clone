@@ -1,8 +1,19 @@
 {
   "sections": {
     "main": {
-      "type": "main-blog",
-      "settings": {}
+      "type": "section-blog-grid",
+      "settings": {
+        "articles_per_page": 9,
+        "columns_desktop": 3,
+        "show_images": true,
+        "image_ratio": "landscape",
+        "show_excerpt": true,
+        "show_date": true,
+        "show_author": false,
+        "show_tags": true,
+        "show_article_count": false,
+        "show_tag_filter": true
+      }
     }
   },
   "order": ["main"]

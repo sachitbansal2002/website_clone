@@ -2,9 +2,12 @@
   "general": {
     "pagination": {
       "page": "Page {{ number }}",
+      "of": "of",
       "next": "Next",
-      "previous": "Previous"
-    }
+      "previous": "Previous",
+      "label": "Pagination"
+    },
+    "continue_shopping": "Continue shopping"
   },
 
   "accessibility": {
@@ -93,5 +96,70 @@
     "submit": "Subscribe",
     "success": "Thanks for subscribing!",
     "error": "Please enter a valid email address."
+  },
+
+  "contact": {
+    "form": {
+      "name": "Full name",
+      "email": "Email address",
+      "phone": "Phone number",
+      "order_number": "Order number (optional)",
+      "message": "Message",
+      "send": "Send message",
+      "success": "Thanks for reaching out! We'll get back to you within 1–2 business days.",
+      "error": "Please fix the errors below and try again."
+    }
+  },
+
+  "faq": {
+    "no_items": "No FAQ items have been added yet.",
+    "contact_us": "Contact us"
+  },
+
+  "blog": {
+    "article": {
+      "by_author": "By {{ author }}",
+      "read_more": "Read more",
+      "read_more_title": "Read more: {{ title }}",
+      "back_to_blog": "Back to {{ blog }}",
+      "comments": {
+        "one": "1 comment",
+        "other": "{{ count }} comments"
+      }
+    },
+    "grid": {
+      "article_count": {
+        "one": "1 article",
+        "other": "{{ count }} articles"
+      },
+      "filter_by_tag": "Filter by tag",
+      "all_posts": "All posts",
+      "no_articles": "No articles found."
+    },
+    "comments": {
+      "title": {
+        "one": "1 comment",
+        "other": "{{ count }} comments"
+      },
+      "leave_comment": "Leave a comment",
+      "name": "Name",
+      "email": "Email",
+      "message": "Comment",
+      "post_comment": "Post comment",
+      "success": "Your comment has been submitted and is awaiting moderation."
+    }
+  },
+
+  "share": {
+    "label": "Share",
+    "facebook": "Share on Facebook",
+    "twitter": "Share on Twitter",
+    "copy_link": "Copy link"
+  },
+
+  "policies": {
+    "last_updated": "Last updated",
+    "questions_prefix": "Have questions about this policy?",
+    "contact_us": "Contact us"
   }
 }

@@ -1,0 +1,461 @@
+{% comment %}
+  section-article-content.liquid
+  Full article view: author, date, category tags, hero image,
+  rich text body, social share buttons, and back-to-blog link.
+{% endcomment %}
+
+<section
+  class="section-article section"
+  id="section-{{ section.id }}"
+>
+  <div class="container container--narrow">
+
+    {%- comment -%} Breadcrumb {%- endcomment -%}
+    {%- render 'snippet-breadcrumb' -%}
+
+    {%- comment -%} Article header {%- endcomment -%}
+    <header class="section-article__header">
+      {%- if article.tags.size > 0 and section.settings.show_tags -%}
+        <ul class="section-article__tags" role="list">
+          {%- for tag in article.tags -%}
+            <li>
+              <a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="section-article__tag">
+                {{- tag -}}
+              </a>
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+
+      <h1 class="section-article__title">{{ article.title | escape }}</h1>
+
+      <div class="section-article__meta">
+        {%- if section.settings.show_date -%}
+          <time class="section-article__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+            {{ article.published_at | date: '%B %d, %Y' }}
+          </time>
+        {%- endif -%}
+
+        {%- if section.settings.show_author -%}
+          <span class="section-article__author">
+            {{ 'blog.article.by_author' | t: author: article.author }}
+          </span>
+        {%- endif -%}
+
+        {%- if article.comments_count > 0 and blog.comments_enabled? -%}
+          <a class="section-article__comment-count" href="#article-comments">
+            {{ 'blog.article.comments' | t: count: article.comments_count }}
+          </a>
+        {%- endif -%}
+      </div>
+    </header>
+
+    {%- comment -%} Hero image {%- endcomment -%}
+    {%- if article.image != blank and section.settings.show_featured_image -%}
+      <div class="section-article__hero-image">
+        {{- article.image
+          | image_url: width: 1200
+          | image_tag:
+            loading: 'lazy',
+            class: 'section-article__hero-img',
+            alt: article.image.alt | default: article.title | escape,
+            widths: '750, 900, 1200',
+            sizes: '(min-width: 900px) 800px, 100vw'
+        -}}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} Article body {%- endcomment -%}
+    <div class="section-article__body rte">
+      {{ article.content }}
+    </div>
+
+    {%- comment -%} Article footer {%- endcomment -%}
+    <footer class="section-article__footer">
+      {%- if section.settings.show_share_buttons -%}
+        <div class="section-article__share">
+          {%- render 'snippet-share-buttons',
+            url: article.url | prepend: shop.url,
+            title: article.title
+          -%}
+        </div>
+      {%- endif -%}
+
+      <a class="section-article__back-link" href="{{ blog.url }}">
+        {%- render 'icon', name: 'arrow-left', size: 18 -%}
+        {{ 'blog.article.back_to_blog' | t: blog: blog.title }}
+      </a>
+    </footer>
+
+    {%- comment -%} Comments {%- endcomment -%}
+    {%- if blog.comments_enabled? -%}
+      <div class="section-article__comments" id="article-comments">
+        {%- if article.comments_count > 0 -%}
+          <h2 class="section-article__comments-title">
+            {{ 'blog.comments.title' | t: count: article.comments_count }}
+          </h2>
+
+          {%- paginate article.comments by 5 -%}
+            <ol class="section-article__comment-list" role="list">
+              {%- for comment in article.comments -%}
+                <li class="section-article__comment" id="comment-{{ comment.id }}">
+                  <div class="section-article__comment-meta">
+                    <span class="section-article__comment-author">{{ comment.author | escape }}</span>
+                    <time class="section-article__comment-date" datetime="{{ comment.created_at | date: '%Y-%m-%d' }}">
+                      {{ comment.created_at | date: '%B %d, %Y' }}
+                    </time>
+                  </div>
+                  <div class="section-article__comment-body">{{ comment.content }}</div>
+                </li>
+              {%- endfor -%}
+            </ol>
+          {%- endpaginate -%}
+        {%- endif -%}
+
+        {%- if article.comments_enabled? -%}
+          <div class="section-article__comment-form">
+            <h3 class="section-article__comment-form-title">{{ 'blog.comments.leave_comment' | t }}</h3>
+
+            {%- form 'new_comment', article -%}
+              {%- if form.posted_successfully? -%}
+                <div class="section-article__comment-success" role="alert">
+                  {{ 'blog.comments.success' | t }}
+                </div>
+              {%- else -%}
+                {%- if form.errors -%}
+                  <div class="section-article__comment-error" role="alert">
+                    {{ form.errors | default_errors }}
+                  </div>
+                {%- endif -%}
+
+                <div class="section-article__comment-fields">
+                  {%- render 'snippet-input',
+                    name: 'comment[author]',
+                    label: 'blog.comments.name' | t,
+                    type: 'text',
+                    required: true,
+                    autocomplete: 'name',
+                    value: form.author
+                  -%}
+
+                  {%- render 'snippet-input',
+                    name: 'comment[email]',
+                    label: 'blog.comments.email' | t,
+                    type: 'email',
+                    required: true,
+                    autocomplete: 'email',
+                    value: form.email
+                  -%}
+
+                  {%- render 'snippet-input',
+                    name: 'comment[body]',
+                    label: 'blog.comments.message' | t,
+                    textarea: true,
+                    rows: 4,
+                    required: true,
+                    value: form.body
+                  -%}
+                </div>
+
+                {%- render 'button',
+                  label: 'blog.comments.post_comment' | t,
+                  type: 'submit',
+                  variant: 'primary'
+                -%}
+              {%- endif -%}
+            {%- endform -%}
+          </div>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Article content",
+  "tag": "section",
+  "class": "section-article-wrapper",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_featured_image",
+      "label": "Show featured image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author name",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show article tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_share_buttons",
+      "label": "Show share buttons",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Article content",
+      "settings": {
+        "show_featured_image": true,
+        "show_date": true,
+        "show_author": true,
+        "show_tags": true,
+        "show_share_buttons": true
+      }
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-article {
+    padding-block: var(--space-10) var(--space-16);
+  }
+
+  /* Article header */
+  .section-article__header {
+    margin-bottom: var(--space-8);
+  }
+
+  .section-article__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0 0 var(--space-4);
+    padding: 0;
+  }
+
+  .section-article__tag {
+    display: inline-block;
+    padding: var(--space-1) var(--space-3);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+    background-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out);
+  }
+
+  .section-article__tag:hover {
+    background-color: var(--color-brand-primary);
+    color: var(--color-text-inverse);
+  }
+
+  .section-article__title {
+    font-size: var(--font-size-h1);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-tight);
+    margin-bottom: var(--space-5);
+  }
+
+  .section-article__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .section-article__meta > * + *::before {
+    content: "·";
+    margin-right: var(--space-3);
+  }
+
+  .section-article__comment-count {
+    color: var(--color-brand-primary);
+    text-decoration: none;
+  }
+
+  /* Hero image */
+  .section-article__hero-image {
+    margin-bottom: var(--space-10);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    aspect-ratio: 16 / 7;
+  }
+
+  .section-article__hero-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Article body */
+  .section-article__body {
+    font-size: var(--font-size-lg);
+    line-height: var(--line-height-relaxed);
+    color: var(--color-text-primary);
+  }
+
+  .section-article__body > * + * {
+    margin-top: var(--space-6);
+  }
+
+  .section-article__body h2 {
+    font-size: var(--font-size-h3);
+    margin-top: var(--space-10);
+  }
+
+  .section-article__body h3 {
+    font-size: var(--font-size-h4);
+    margin-top: var(--space-8);
+  }
+
+  .section-article__body img {
+    border-radius: var(--radius-lg);
+    max-width: 100%;
+  }
+
+  /* Article footer */
+  .section-article__footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-6);
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border);
+  }
+
+  .section-article__back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out),
+                gap var(--duration-fast) var(--ease-out);
+  }
+
+  .section-article__back-link:hover {
+    color: var(--color-brand-primary);
+    gap: var(--space-3);
+  }
+
+  /* Comments */
+  .section-article__comments {
+    margin-top: var(--space-16);
+    padding-top: var(--space-10);
+    border-top: 2px solid var(--color-border);
+  }
+
+  .section-article__comments-title {
+    font-size: var(--font-size-h4);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-8);
+  }
+
+  .section-article__comment-list {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 var(--space-10);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-6);
+  }
+
+  .section-article__comment {
+    padding: var(--space-6);
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .section-article__comment-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .section-article__comment-author {
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
+  }
+
+  .section-article__comment-form-title {
+    font-size: var(--font-size-h5);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-article__comment-fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-article__comment-success {
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-success-light);
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-md);
+    color: var(--color-success);
+    font-weight: var(--font-weight-medium);
+  }
+
+  .section-article__comment-error {
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-error-light);
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-md);
+    color: var(--color-error);
+    margin-bottom: var(--space-5);
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-article {
+      padding-block: var(--space-6) var(--space-12);
+    }
+
+    .section-article__title {
+      font-size: var(--font-size-h2);
+    }
+
+    .section-article__hero-image {
+      aspect-ratio: 16 / 9;
+    }
+
+    .section-article__footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

@@ -1,0 +1,305 @@
+{% comment %}
+  section-image-banner.liquid
+  Full-width banner with optional background image, text overlay, and CTA.
+  Used as page headers, inline CTAs, or decorative separators.
+{% endcomment %}
+
+{%- liquid
+  assign has_image = false
+  if section.settings.image != blank
+    assign has_image = true
+  endif
+
+  assign content_position_class = 'section-image-banner--pos-' | append: section.settings.content_position
+  assign text_align_class = 'section-image-banner--align-' | append: section.settings.text_alignment
+  assign overlay_opacity = section.settings.overlay_opacity | divided_by: 100.0
+-%}
+
+<section
+  class="section-image-banner {{ content_position_class }} {{ text_align_class }}{% unless has_image %} section-image-banner--no-image{% endunless %}"
+  id="section-{{ section.id }}"
+  style="--banner-min-height: {{ section.settings.min_height }}px;"
+>
+  {%- if has_image -%}
+    <div class="section-image-banner__media" aria-hidden="true">
+      {{- section.settings.image
+        | image_url: width: 1920
+        | image_tag:
+          loading: 'lazy',
+          class: 'section-image-banner__img',
+          alt: '',
+          widths: '750, 1100, 1500, 1920',
+          sizes: '100vw'
+      -}}
+      <div
+        class="section-image-banner__overlay"
+        style="opacity: {{ overlay_opacity }};"
+      ></div>
+    </div>
+  {%- endif -%}
+
+  <div class="container section-image-banner__content-wrapper">
+    <div class="section-image-banner__content">
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-image-banner__subheading">{{ section.settings.subheading | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.heading != blank -%}
+        <h1 class="section-image-banner__heading">{{ section.settings.heading | escape }}</h1>
+      {%- endif -%}
+
+      {%- if section.settings.description != blank -%}
+        <p class="section-image-banner__description">{{ section.settings.description | escape }}</p>
+      {%- endif -%}
+
+      {%- if section.settings.button_label != blank and section.settings.button_url != blank -%}
+        <div class="section-image-banner__cta">
+          {%- render 'button',
+            label: section.settings.button_label,
+            url: section.settings.button_url,
+            variant: section.settings.button_style,
+            size: 'lg'
+          -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Image banner",
+  "tag": "section",
+  "class": "section-image-banner-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Media"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Background image"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "label": "Image overlay opacity",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "min_height",
+      "min": 200,
+      "max": 700,
+      "step": 50,
+      "unit": "px",
+      "label": "Minimum banner height",
+      "default": 400
+    },
+    {
+      "type": "header",
+      "content": "Content"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Page title"
+    },
+    {
+      "type": "text",
+      "id": "description",
+      "label": "Description",
+      "default": ""
+    },
+    {
+      "type": "select",
+      "id": "content_position",
+      "label": "Content position",
+      "default": "center",
+      "options": [
+        { "value": "top-left",     "label": "Top left" },
+        { "value": "top-center",   "label": "Top center" },
+        { "value": "center",       "label": "Middle center" },
+        { "value": "bottom-left",  "label": "Bottom left" },
+        { "value": "bottom-center","label": "Bottom center" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "center",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    },
+    {
+      "type": "header",
+      "content": "Button"
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": ""
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button URL"
+    },
+    {
+      "type": "select",
+      "id": "button_style",
+      "label": "Button style",
+      "default": "primary",
+      "options": [
+        { "value": "primary",   "label": "Primary" },
+        { "value": "secondary", "label": "Secondary" },
+        { "value": "outline",   "label": "Outline" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Image banner",
+      "settings": {
+        "heading": "About us",
+        "content_position": "center",
+        "text_alignment": "center",
+        "min_height": 400
+      }
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-image-banner {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: var(--banner-min-height, 400px);
+    overflow: hidden;
+  }
+
+  .section-image-banner--no-image {
+    background-color: var(--color-brand-primary);
+  }
+
+  .section-image-banner__media {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .section-image-banner__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .section-image-banner__overlay {
+    position: absolute;
+    inset: 0;
+    background-color: #000;
+  }
+
+  .section-image-banner__content-wrapper {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    padding-block: var(--space-16);
+  }
+
+  .section-image-banner__content {
+    max-width: 680px;
+  }
+
+  /* Content positions */
+  .section-image-banner--pos-center .section-image-banner__content-wrapper {
+    display: flex;
+    justify-content: center;
+  }
+
+  .section-image-banner--pos-top-left .section-image-banner {
+    align-items: flex-start;
+  }
+
+  .section-image-banner--pos-bottom-left .section-image-banner {
+    align-items: flex-end;
+  }
+
+  .section-image-banner--pos-top-center .section-image-banner__content-wrapper,
+  .section-image-banner--pos-bottom-center .section-image-banner__content-wrapper {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Text alignment */
+  .section-image-banner--align-center .section-image-banner__content {
+    text-align: center;
+    margin-inline: auto;
+  }
+
+  .section-image-banner--align-center .section-image-banner__cta {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Text styles — white on dark image */
+  .section-image-banner__subheading {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wider);
+    text-transform: uppercase;
+    color: var(--color-brand-secondary);
+    margin-bottom: var(--space-3);
+  }
+
+  .section-image-banner__heading {
+    font-size: var(--font-size-h1);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-tight);
+    color: var(--color-neutral-0);
+    margin-bottom: var(--space-4);
+  }
+
+  .section-image-banner__description {
+    font-size: var(--font-size-lg);
+    color: rgba(255, 255, 255, 0.85);
+    line-height: var(--line-height-relaxed);
+    margin-bottom: var(--space-6);
+    max-width: 56ch;
+  }
+
+  .section-image-banner--no-image .section-image-banner__heading,
+  .section-image-banner--no-image .section-image-banner__description {
+    color: var(--color-text-inverse);
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-image-banner {
+      min-height: calc(var(--banner-min-height, 400px) * 0.7);
+    }
+
+    .section-image-banner__heading {
+      font-size: var(--font-size-h2);
+    }
+  }
+</style>

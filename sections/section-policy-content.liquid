@@ -1,0 +1,183 @@
+{% comment %}
+  section-policy-content.liquid
+  Renders Shopify-managed policy content (privacy policy, terms of service,
+  refund policy, shipping policy). Content is pulled from Shopify Admin >
+  Settings > Policies and is available via the `policy` object on policy templates.
+
+  This section also supports a breadcrumb, heading override, and last-updated note.
+{% endcomment %}
+
+<section
+  class="section-policy section"
+  id="section-{{ section.id }}"
+>
+  <div class="container container--narrow">
+    {%- render 'snippet-breadcrumb' -%}
+
+    <header class="section-policy__header">
+      <h1 class="section-policy__title">
+        {{- section.settings.heading | default: policy.title | escape -}}
+      </h1>
+
+      {%- if section.settings.show_last_updated and policy.updated_at != blank -%}
+        <p class="section-policy__updated">
+          {{ 'policies.last_updated' | t }}: {{ policy.updated_at | date: '%B %d, %Y' }}
+        </p>
+      {%- endif -%}
+    </header>
+
+    <div class="section-policy__body rte">
+      {{ policy.body }}
+    </div>
+
+    {%- if section.settings.show_contact_link -%}
+      <div class="section-policy__contact">
+        <p>
+          {{ 'policies.questions_prefix' | t }}
+          <a href="{{ section.settings.contact_url | default: '/pages/contact' }}" class="section-policy__contact-link">
+            {{ 'policies.contact_us' | t }}
+          </a>
+        </p>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Policy content",
+  "tag": "section",
+  "class": "section-policy-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading override",
+      "info": "Leave blank to use the Shopify policy title."
+    },
+    {
+      "type": "checkbox",
+      "id": "show_last_updated",
+      "label": "Show last updated date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_contact_link",
+      "label": "Show contact link at bottom",
+      "default": true
+    },
+    {
+      "type": "url",
+      "id": "contact_url",
+      "label": "Contact page URL",
+      "info": "Defaults to /pages/contact"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Policy content",
+      "settings": {
+        "show_last_updated": true,
+        "show_contact_link": true
+      }
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-policy {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .section-policy__header {
+    margin-bottom: var(--space-10);
+    padding-bottom: var(--space-6);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .section-policy__title {
+    font-size: var(--font-size-h2);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-tight);
+    margin-bottom: var(--space-3);
+  }
+
+  .section-policy__updated {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .section-policy__body {
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .section-policy__body > * + * {
+    margin-top: var(--space-5);
+  }
+
+  .section-policy__body h2,
+  .section-policy__body h3 {
+    margin-top: var(--space-10);
+    color: var(--color-text-primary);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .section-policy__body h2 {
+    font-size: var(--font-size-h3);
+    padding-bottom: var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+
+  .section-policy__body h3 {
+    font-size: var(--font-size-h5);
+  }
+
+  .section-policy__body ul,
+  .section-policy__body ol {
+    padding-left: var(--space-6);
+  }
+
+  .section-policy__body li + li {
+    margin-top: var(--space-2);
+  }
+
+  .section-policy__body a {
+    color: var(--color-brand-primary);
+    text-decoration: underline;
+  }
+
+  .section-policy__body a:hover {
+    color: var(--color-brand-primary-hover);
+  }
+
+  .section-policy__body strong {
+    color: var(--color-text-primary);
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .section-policy__contact {
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+  }
+
+  .section-policy__contact-link {
+    color: var(--color-brand-primary);
+    font-weight: var(--font-weight-medium);
+    text-decoration: underline;
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-policy {
+      padding-block: var(--space-8) var(--space-12);
+    }
+  }
+</style>
