@@ -1,0 +1,115 @@
+{% comment %}
+  announcement-bar.liquid
+  Global site-wide announcement bar — renders above the header.
+  Controlled by theme settings (show_announcement_bar toggle).
+
+  EXTENSION POINT:
+  - Marketing agents can override section settings to rotate announcements.
+  - For multi-message carousel, replace the <p> with a swiper/slider component.
+  - Color customization is done via section settings, not by editing this file.
+{% endcomment %}
+
+{%- if section.settings.show_announcement_bar -%}
+  <div
+    class="announcement-bar"
+    role="region"
+    aria-label="{{ 'accessibility.announcement_bar' | t }}"
+    style="
+      --announcement-bg: {{ section.settings.color_bg }};
+      --announcement-text: {{ section.settings.color_text }};
+    "
+  >
+    <div class="announcement-bar__inner container">
+      {%- if section.settings.announcement_text != blank -%}
+        <p class="announcement-bar__text">
+          {%- if section.settings.announcement_link != blank -%}
+            <a href="{{ section.settings.announcement_link }}" class="announcement-bar__link">
+              {{ section.settings.announcement_text }}
+            </a>
+          {%- else -%}
+            {{ section.settings.announcement_text }}
+          {%- endif -%}
+        </p>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement bar",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "show_announcement_bar",
+      "label": "Show announcement bar",
+      "default": false
+    },
+    {
+      "type": "text",
+      "id": "announcement_text",
+      "label": "Announcement text",
+      "default": "Free shipping on orders over $50 — Shop now"
+    },
+    {
+      "type": "url",
+      "id": "announcement_link",
+      "label": "Announcement link (optional)"
+    },
+    {
+      "type": "color",
+      "id": "color_bg",
+      "label": "Background color",
+      "default": "#1a1f5e"
+    },
+    {
+      "type": "color",
+      "id": "color_text",
+      "label": "Text color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Announcement bar"
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .announcement-bar {
+    background-color: var(--announcement-bg, var(--color-brand-primary));
+    color: var(--announcement-text, var(--color-text-inverse));
+    height: var(--announcement-height);
+    display: flex;
+    align-items: center;
+  }
+
+  .announcement-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .announcement-bar__text {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    text-align: center;
+    max-width: none;
+    margin: 0;
+  }
+
+  .announcement-bar__link {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-thickness: 1px;
+  }
+
+  .announcement-bar__link:hover {
+    color: inherit;
+    opacity: 0.85;
+  }
+</style>

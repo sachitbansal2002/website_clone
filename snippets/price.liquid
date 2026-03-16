@@ -1,0 +1,124 @@
+{% comment %}
+  price.liquid
+  Renders a product price with sale/compare-at logic and money formatting.
+
+  Usage:
+    {%- render 'price', product: product -%}
+    {%- render 'price', variant: variant, show_badges: true -%}
+
+  Parameters:
+    product       {product object}  Optional. Product to display price for.
+    variant       {variant object}  Optional. Specific variant price. Takes precedence over product.
+    show_badges   {boolean}         Optional. Show 'Sale' and 'Sold out' badges. Default: false.
+    class         {string}          Optional. Additional CSS class on the wrapper.
+
+  EXTENSION POINT:
+  - Subscription pricing, loyalty discounts, B2B pricing — override the
+    price display in section-level code and pass variant directly.
+  - Money format is controlled by the shop's locale settings in Shopify admin.
+{% endcomment %}
+
+{%- liquid
+  if variant
+    assign target          = variant
+    assign compare_at      = variant.compare_at_price
+    assign current_price   = variant.price
+    assign is_sold_out     = variant.available | default: true | where: 'available', true | size | at_least: 0 | times: -1 | plus: 1 | at_most: 1
+    assign is_sold_out     = variant.available == false
+  elsif product
+    assign target          = product
+    assign compare_at      = product.compare_at_price_max
+    assign current_price   = product.price_min
+    assign is_sold_out     = product.available == false
+  endif
+
+  assign has_sale = false
+  if compare_at > current_price
+    assign has_sale = true
+  endif
+
+  assign wrapper_class = 'price'
+  if has_sale
+    assign wrapper_class = wrapper_class | append: ' price--on-sale'
+  endif
+  if is_sold_out
+    assign wrapper_class = wrapper_class | append: ' price--sold-out'
+  endif
+  if class != blank
+    assign wrapper_class = wrapper_class | append: ' ' | append: class
+  endif
+-%}
+
+<div class="{{ wrapper_class }}">
+
+  {%- if show_badges -%}
+    {%- if is_sold_out -%}
+      <span class="badge badge--default price__badge">{{ 'products.product.sold_out' | t }}</span>
+    {%- elsif has_sale -%}
+      <span class="badge badge--error price__badge">{{ 'products.product.on_sale' | t }}</span>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="price__amounts">
+    <span class="price__current" aria-label="{{ 'accessibility.current_price' | t }}: {{ current_price | money }}">
+      {%- if product.price_varies and variant == blank -%}
+        <span class="price__from">{{ 'products.product.from_price' | t }}</span>
+      {%- endif -%}
+      {{ current_price | money }}
+    </span>
+
+    {%- if has_sale -%}
+      <s class="price__was" aria-label="{{ 'accessibility.compare_price' | t }}: {{ compare_at | money }}">
+        {{ compare_at | money }}
+      </s>
+    {%- endif -%}
+  </div>
+
+</div>
+
+<style>
+  .price {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  .price__badge {
+    align-self: flex-start;
+  }
+
+  .price__amounts {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .price__current {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    line-height: 1;
+  }
+
+  .price--on-sale .price__current {
+    color: var(--color-error);
+  }
+
+  .price__was {
+    font-size: var(--font-size-md);
+    color: var(--color-text-disabled);
+    text-decoration: line-through;
+  }
+
+  .price__from {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-regular);
+    color: var(--color-text-secondary);
+    margin-right: var(--space-1);
+  }
+
+  .price--sold-out .price__current {
+    color: var(--color-text-disabled);
+  }
+</style>

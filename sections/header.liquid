@@ -1,0 +1,429 @@
+{% comment %}
+  header.liquid
+  Global site header — logo, primary navigation, utility icons.
+
+  EXTENSION POINT:
+  - Navigation agent: populate section.settings.menu with a link list handle.
+  - Cart agent: replace the cart icon link with a cart drawer trigger button.
+  - Search agent: wire the search icon to a predictive search modal.
+  - Mega-menu / dropdown nav: extend the nav__item loop with a submenu block.
+  - Sticky behavior is handled by theme.js (adds .header--sticky class on scroll).
+  - For a transparent-on-hero effect, add a .header--transparent modifier in the
+    homepage hero section and handle color toggling in theme.js.
+{% endcomment %}
+
+{%- assign main_menu = section.settings.menu | default: 'main-menu' -%}
+
+<header
+  id="SiteHeader"
+  class="header{% if section.settings.sticky_header %} header--sticky-enabled{% endif %}"
+  role="banner"
+>
+  <div class="header__inner container">
+
+    {%- comment -%} ——— Logo ——— {%- endcomment -%}
+    <div class="header__logo">
+      <a href="{{ routes.root_url }}" class="header__logo-link" aria-label="{{ shop.name }}">
+        {%- if section.settings.logo != blank -%}
+          {{
+            section.settings.logo
+            | image_url: width: 300
+            | image_tag:
+              class: 'header__logo-img',
+              alt: section.settings.logo.alt | default: shop.name,
+              width: section.settings.logo_width,
+              height: section.settings.logo_width | divided_by: section.settings.logo.aspect_ratio | round,
+              loading: 'eager',
+              fetchpriority: 'high'
+          }}
+        {%- else -%}
+          <span class="header__logo-text">{{ shop.name }}</span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    {%- comment -%} ——— Primary Navigation ——— {%- endcomment -%}
+    <nav
+      id="SiteNav"
+      class="header__nav"
+      aria-label="{{ 'accessibility.main_nav' | t }}"
+    >
+      <ul class="header__nav-list" role="list">
+        {%- for link in linklists[main_menu].links -%}
+          <li
+            class="header__nav-item{% if link.links.size > 0 %} header__nav-item--has-children{% endif %}{% if link.active %} header__nav-item--active{% endif %}"
+          >
+            <a
+              href="{{ link.url }}"
+              class="header__nav-link{% if link.active %} is-active{% endif %}"
+              {%- if link.active %} aria-current="page"{% endif -%}
+            >
+              {{ link.title }}
+              {%- if link.links.size > 0 -%}
+                <span class="header__nav-chevron" aria-hidden="true">
+                  {%- render 'icon', name: 'chevron-down', size: 14 -%}
+                </span>
+              {%- endif -%}
+            </a>
+
+            {%- comment -%}
+              EXTENSION POINT: Dropdown / mega-menu goes here.
+              Navigation agent should add a <ul class="header__dropdown"> block.
+            {%- endcomment -%}
+            {%- if link.links.size > 0 -%}
+              <ul class="header__dropdown" role="list" aria-label="{{ link.title }}">
+                {%- for child_link in link.links -%}
+                  <li class="header__dropdown-item{% if child_link.active %} is-active{% endif %}">
+                    <a
+                      href="{{ child_link.url }}"
+                      class="header__dropdown-link{% if child_link.active %} is-active{% endif %}"
+                      {%- if child_link.active %} aria-current="page"{% endif -%}
+                    >
+                      {{ child_link.title }}
+                    </a>
+                  </li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    {%- comment -%} ——— Utility Icons (search, account, cart) ——— {%- endcomment -%}
+    <div class="header__utils">
+
+      {%- if section.settings.show_search -%}
+        <button
+          type="button"
+          class="header__icon-btn button button--ghost button--icon"
+          aria-label="{{ 'accessibility.search' | t }}"
+          data-action="open-search"
+        >
+          {%- render 'icon', name: 'search', size: 20 -%}
+        </button>
+      {%- endif -%}
+
+      {%- if shop.customer_accounts_enabled and section.settings.show_account -%}
+        <a
+          href="{%- if customer -%}{{ routes.account_url }}{%- else -%}{{ routes.account_login_url }}{%- endif -%}"
+          class="header__icon-btn button button--ghost button--icon"
+          aria-label="{% if customer %}{{ 'accessibility.account' | t }}{% else %}{{ 'accessibility.login' | t }}{% endif %}"
+        >
+          {%- render 'icon', name: 'account', size: 20 -%}
+        </a>
+      {%- endif -%}
+
+      {%- comment -%}
+        EXTENSION POINT: Cart agent replaces this link with a drawer trigger.
+        Keep the data-cart-count attribute — it is updated by cart JS.
+      {%- endcomment -%}
+      <a
+        href="{{ routes.cart_url }}"
+        class="header__icon-btn header__cart-btn button button--ghost button--icon"
+        aria-label="{{ 'accessibility.cart' | t }} ({{ cart.item_count }})"
+        data-cart-trigger
+      >
+        {%- render 'icon', name: 'cart', size: 20 -%}
+        <span
+          class="header__cart-count badge badge--brand{% if cart.item_count == 0 %} hidden{% endif %}"
+          data-cart-count
+          aria-hidden="true"
+        >
+          {{ cart.item_count }}
+        </span>
+      </a>
+
+    </div>{%- comment -%} /.header__utils {%- endcomment -%}
+
+    {%- comment -%} ——— Mobile Menu Trigger ——— {%- endcomment -%}
+    <button
+      type="button"
+      class="header__mobile-trigger button button--ghost button--icon hide-desktop"
+      aria-label="{{ 'accessibility.open_menu' | t }}"
+      aria-expanded="false"
+      aria-controls="MobileMenu"
+      data-action="open-mobile-menu"
+    >
+      {%- render 'icon', name: 'menu', size: 22 -%}
+    </button>
+
+  </div>{%- comment -%} /.header__inner {%- endcomment -%}
+
+  {%- comment -%}
+    EXTENSION POINT: Mobile navigation drawer.
+    Navigation agent should render a <nav id="MobileMenu"> element here (or in a snippet)
+    that is toggled by the button above.
+  {%- endcomment -%}
+
+</header>
+
+{% schema %}
+{
+  "name": "Header",
+  "limit": 1,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Logo"
+    },
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image"
+    },
+    {
+      "type": "range",
+      "id": "logo_width",
+      "min": 80,
+      "max": 320,
+      "step": 8,
+      "unit": "px",
+      "label": "Logo width",
+      "default": 160
+    },
+    {
+      "type": "header",
+      "content": "Navigation"
+    },
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "header",
+      "content": "Utilities"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Behavior"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Sticky header on scroll",
+      "default": true
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  /* ——— Header shell ——— */
+  .header {
+    position: relative;
+    z-index: var(--z-sticky);
+    background-color: var(--color-background);
+    border-bottom: 1px solid var(--color-border-subtle);
+    height: var(--header-height);
+    display: flex;
+    align-items: center;
+    transition:
+      background-color var(--duration-normal) var(--ease-out),
+      box-shadow var(--duration-normal) var(--ease-out),
+      height var(--duration-normal) var(--ease-out);
+  }
+
+  .header.is-sticky {
+    position: sticky;
+    top: 0;
+    box-shadow: var(--shadow-sm);
+    background-color: var(--color-surface-raised);
+  }
+
+  .header__inner {
+    display: flex;
+    align-items: center;
+    gap: var(--space-6);
+    height: 100%;
+  }
+
+  /* ——— Logo ——— */
+  .header__logo {
+    flex-shrink: 0;
+  }
+
+  .header__logo-link {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+  }
+
+  .header__logo-img {
+    height: auto;
+    max-height: 44px;
+    width: auto;
+    max-width: {{ section.settings.logo_width }}px;
+    object-fit: contain;
+  }
+
+  .header__logo-text {
+    font-family: var(--font-family-heading);
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text-primary);
+    letter-spacing: var(--letter-spacing-tight);
+  }
+
+  /* ——— Nav ——— */
+  .header__nav {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+  }
+
+  .header__nav-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .header__nav-item {
+    position: relative;
+  }
+
+  .header__nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__nav-link:hover,
+  .header__nav-link.is-active {
+    color: var(--color-brand-primary);
+    background-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  }
+
+  .header__nav-chevron {
+    display: flex;
+    align-items: center;
+    transition: transform var(--duration-fast) var(--ease-out);
+  }
+
+  .header__nav-item:hover .header__nav-chevron,
+  .header__nav-item:focus-within .header__nav-chevron {
+    transform: rotate(-180deg);
+  }
+
+  /* ——— Dropdown ——— */
+  .header__dropdown {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: 0;
+    min-width: 200px;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    padding: var(--space-2);
+    list-style: none;
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition:
+      opacity var(--duration-fast) var(--ease-out),
+      transform var(--duration-fast) var(--ease-out);
+    z-index: var(--z-dropdown);
+  }
+
+  .header__nav-item:hover .header__dropdown,
+  .header__nav-item:focus-within .header__dropdown {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  .header__dropdown-link {
+    display: block;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    text-decoration: none;
+    border-radius: var(--radius-md);
+    transition:
+      color var(--duration-fast) var(--ease-out),
+      background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .header__dropdown-link:hover,
+  .header__dropdown-link.is-active {
+    color: var(--color-brand-primary);
+    background-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  }
+
+  /* ——— Utility icons ——— */
+  .header__utils {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .header__icon-btn {
+    position: relative;
+    color: var(--color-text-primary);
+  }
+
+  .header__icon-btn:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .header__cart-btn {
+    position: relative;
+  }
+
+  .header__cart-count {
+    position: absolute;
+    top: 0;
+    right: 0;
+    transform: translate(35%, -35%);
+    min-width: 18px;
+    height: 18px;
+    font-size: 11px;
+    padding: 0 var(--space-1);
+    border-radius: var(--radius-full);
+  }
+
+  /* ——— Mobile trigger ——— */
+  .header__mobile-trigger {
+    color: var(--color-text-primary);
+  }
+
+  /* ——— Responsive ——— */
+  @media screen and (max-width: 768px) {
+    .header {
+      height: var(--header-height-sm);
+    }
+
+    .header__nav {
+      display: none; /* Shown in mobile drawer via JS */
+    }
+  }
+</style>
