@@ -1,0 +1,523 @@
+{% comment %}
+  section-contact-form.liquid
+  Contact page with Shopify's built-in contact form + optional info sidebar.
+
+  Uses Shopify's native `form 'contact'` action (no app required).
+  Renders snippet-input.liquid for styled fields.
+{% endcomment %}
+
+{%- liquid
+  assign submitted = false
+  if form.posted_successfully?
+    assign submitted = true
+  endif
+-%}
+
+<section
+  class="section-contact section"
+  id="section-{{ section.id }}"
+>
+  <div class="container">
+    <div class="section-contact__layout">
+
+      {%- comment -%} Contact form column {%- endcomment -%}
+      <div class="section-contact__form-col">
+        {%- if section.settings.form_heading != blank -%}
+          <h2 class="section-contact__form-heading">{{ section.settings.form_heading | escape }}</h2>
+        {%- endif -%}
+
+        {%- if section.settings.form_intro != blank -%}
+          <p class="section-contact__form-intro">{{ section.settings.form_intro | escape }}</p>
+        {%- endif -%}
+
+        {%- if submitted -%}
+          <div class="section-contact__success" role="alert">
+            {%- render 'icon', name: 'check-circle', size: 24 -%}
+            <p>{{ 'contact.form.success' | t }}</p>
+          </div>
+        {%- else -%}
+          {%- form 'contact', id: 'ContactForm' -%}
+
+            {%- if form.errors -%}
+              <div class="section-contact__errors" role="alert">
+                {%- render 'icon', name: 'x-circle', size: 20 -%}
+                <p>{{ 'contact.form.error' | t }}</p>
+                <ul>
+                  {%- for field in form.errors -%}
+                    <li>{{ form.errors.messages[field] }}</li>
+                  {%- endfor -%}
+                </ul>
+              </div>
+            {%- endif -%}
+
+            <div class="section-contact__fields">
+              {%- render 'snippet-input',
+                name: 'contact[name]',
+                label: 'contact.form.name' | t,
+                type: 'text',
+                autocomplete: 'name',
+                required: true,
+                value: form.name,
+                error: form.errors['name'] | default: ''
+              -%}
+
+              {%- render 'snippet-input',
+                name: 'contact[email]',
+                label: 'contact.form.email' | t,
+                type: 'email',
+                autocomplete: 'email',
+                required: true,
+                value: form.email,
+                error: form.errors['email'] | default: ''
+              -%}
+
+              {%- if section.settings.show_phone -%}
+                {%- render 'snippet-input',
+                  name: 'contact[phone]',
+                  label: 'contact.form.phone' | t,
+                  type: 'tel',
+                  autocomplete: 'tel',
+                  required: false,
+                  value: form.phone
+                -%}
+              {%- endif -%}
+
+              {%- if section.settings.show_order_number -%}
+                {%- render 'snippet-input',
+                  name: 'contact[order_number]',
+                  label: 'contact.form.order_number' | t,
+                  type: 'text',
+                  required: false,
+                  value: form['order_number']
+                -%}
+              {%- endif -%}
+
+              {%- render 'snippet-input',
+                name: 'contact[body]',
+                label: 'contact.form.message' | t,
+                textarea: true,
+                rows: 6,
+                required: true,
+                value: form.body,
+                error: form.errors['body'] | default: ''
+              -%}
+            </div>
+
+            <div class="section-contact__submit">
+              {%- render 'button',
+                label: section.settings.submit_label | default: 'contact.form.send' | t,
+                type: 'submit',
+                variant: 'primary',
+                size: 'lg',
+                full_width: true
+              -%}
+            </div>
+          {%- endform -%}
+        {%- endif -%}
+      </div>
+
+      {%- comment -%} Info sidebar column {%- endcomment -%}
+      {%- if section.settings.show_info_sidebar -%}
+        <aside class="section-contact__info-col">
+          {%- if section.settings.info_heading != blank -%}
+            <h3 class="section-contact__info-heading">{{ section.settings.info_heading | escape }}</h3>
+          {%- endif -%}
+
+          <ul class="section-contact__info-list" role="list">
+            {%- for block in section.blocks -%}
+              {%- if block.type == 'info_item' -%}
+                <li class="section-contact__info-item" {{ block.shopify_attributes }}>
+                  {%- if block.settings.icon != blank -%}
+                    <span class="section-contact__info-icon" aria-hidden="true">
+                      {%- render 'icon', name: block.settings.icon, size: 22 -%}
+                    </span>
+                  {%- endif -%}
+                  <div class="section-contact__info-content">
+                    {%- if block.settings.label != blank -%}
+                      <span class="section-contact__info-label">{{ block.settings.label | escape }}</span>
+                    {%- endif -%}
+                    {%- if block.settings.value != blank -%}
+                      <span class="section-contact__info-value">{{ block.settings.value | escape }}</span>
+                    {%- endif -%}
+                  </div>
+                </li>
+              {%- endif -%}
+            {%- endfor -%}
+          </ul>
+
+          {%- if section.settings.response_note != blank -%}
+            <p class="section-contact__response-note">
+              {%- render 'icon', name: 'info', size: 16 -%}
+              {{ section.settings.response_note | escape }}
+            </p>
+          {%- endif -%}
+        </aside>
+      {%- endif -%}
+
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Contact form",
+  "tag": "section",
+  "class": "section-contact-wrapper",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Form"
+    },
+    {
+      "type": "text",
+      "id": "form_heading",
+      "label": "Form heading",
+      "default": "Send us a message"
+    },
+    {
+      "type": "text",
+      "id": "form_intro",
+      "label": "Form intro text",
+      "default": "We typically respond within 1–2 business days."
+    },
+    {
+      "type": "text",
+      "id": "submit_label",
+      "label": "Submit button label",
+      "default": "Send message"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_phone",
+      "label": "Show phone number field",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_order_number",
+      "label": "Show order number field",
+      "default": false
+    },
+    {
+      "type": "header",
+      "content": "Info sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_info_sidebar",
+      "label": "Show info sidebar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "info_heading",
+      "label": "Sidebar heading",
+      "default": "Other ways to reach us"
+    },
+    {
+      "type": "text",
+      "id": "response_note",
+      "label": "Response time note",
+      "default": "We respond to all inquiries within 1–2 business days."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "info_item",
+      "name": "Contact info item",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "info",
+          "options": [
+            { "value": "info",     "label": "Info" },
+            { "value": "account",  "label": "Person" },
+            { "value": "external-link", "label": "Link" },
+            { "value": "share",    "label": "Share" }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "label": "Label",
+          "default": "Email"
+        },
+        {
+          "type": "text",
+          "id": "value",
+          "label": "Value",
+          "default": "hello@example.com"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Contact form",
+      "settings": {
+        "form_heading": "Send us a message",
+        "form_intro": "We typically respond within 1–2 business days.",
+        "show_info_sidebar": true,
+        "info_heading": "Other ways to reach us"
+      },
+      "blocks": [
+        {
+          "type": "info_item",
+          "settings": {
+            "icon": "info",
+            "label": "Email",
+            "value": "hello@example.com"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-contact {
+    padding-block: var(--space-16);
+  }
+
+  .section-contact__layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-16);
+    max-width: 960px;
+    margin-inline: auto;
+  }
+
+  @media screen and (min-width: 768px) {
+    .section-contact__layout {
+      grid-template-columns: 3fr 2fr;
+      align-items: start;
+    }
+  }
+
+  .section-contact__form-heading {
+    font-size: var(--font-size-h3);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  .section-contact__form-intro {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-8);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .section-contact__fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-contact__submit {
+    margin-top: var(--space-2);
+  }
+
+  /* Success state */
+  .section-contact__success {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6);
+    background-color: var(--color-success-light);
+    border: 1px solid var(--color-success);
+    border-radius: var(--radius-lg);
+    color: var(--color-success);
+  }
+
+  .section-contact__success p {
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+  }
+
+  /* Error state */
+  .section-contact__errors {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+    background-color: var(--color-error-light);
+    border: 1px solid var(--color-error);
+    border-radius: var(--radius-md);
+    color: var(--color-error);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-contact__errors p {
+    margin: 0;
+    font-weight: var(--font-weight-medium);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .section-contact__errors ul {
+    margin: 0;
+    padding-left: var(--space-5);
+    font-size: var(--font-size-sm);
+  }
+
+  /* Info sidebar */
+  .section-contact__info-col {
+    padding: var(--space-8);
+    background-color: var(--color-surface);
+    border-radius: var(--radius-xl);
+    border: 1px solid var(--color-border-subtle);
+  }
+
+  .section-contact__info-heading {
+    font-size: var(--font-size-h5);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-6);
+  }
+
+  .section-contact__info-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .section-contact__info-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .section-contact__info-icon {
+    display: flex;
+    flex-shrink: 0;
+    margin-top: var(--space-0-5);
+    color: var(--color-brand-primary);
+  }
+
+  .section-contact__info-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-0-5);
+  }
+
+  .section-contact__info-label {
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+    color: var(--color-text-secondary);
+  }
+
+  .section-contact__info-value {
+    font-size: var(--font-size-md);
+    color: var(--color-text-primary);
+  }
+
+  .section-contact__response-note {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-2);
+    margin-top: var(--space-8);
+    padding-top: var(--space-5);
+    border-top: 1px solid var(--color-border-subtle);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+  }
+
+  /* Form field shared styles */
+  .form-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .form-field__label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+  }
+
+  .form-field__required {
+    color: var(--color-error);
+  }
+
+  .form-field__input {
+    width: 100%;
+    padding: var(--space-3) var(--space-4);
+    font-size: var(--font-size-md);
+    font-family: var(--font-family-body);
+    color: var(--color-text-primary);
+    background-color: var(--color-neutral-0);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--duration-fast) var(--ease-out),
+                box-shadow var(--duration-fast) var(--ease-out);
+    outline: none;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  .form-field__input:focus {
+    border-color: var(--color-brand-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-brand-primary) 15%, transparent);
+  }
+
+  .form-field__textarea {
+    resize: vertical;
+    min-height: 120px;
+    line-height: var(--line-height-relaxed);
+  }
+
+  .form-field--error .form-field__input {
+    border-color: var(--color-error);
+  }
+
+  .form-field--error .form-field__input:focus {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-error) 15%, transparent);
+  }
+
+  .form-field__error {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    font-size: var(--font-size-sm);
+    color: var(--color-error);
+  }
+
+  /* Select field */
+  .form-field--select .form-field__select-wrapper {
+    position: relative;
+  }
+
+  .form-field__select {
+    padding-right: var(--space-10);
+    cursor: pointer;
+  }
+
+  .form-field__select-icon {
+    position: absolute;
+    right: var(--space-3);
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: var(--color-text-secondary);
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-contact {
+      padding-block: var(--space-12);
+    }
+  }
+</style>

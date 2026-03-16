@@ -1,0 +1,504 @@
+{% comment %}
+  section-blog-grid.liquid
+  Blog index: grid of article cards with pagination.
+  Uses snippet-article-card.liquid for individual cards.
+  Supports optional tag filtering via URL param.
+{% endcomment %}
+
+{%- liquid
+  assign articles_per_page = section.settings.articles_per_page | default: 9
+  assign columns = section.settings.columns_desktop | default: 3
+  assign col_class = 'section-blog-grid__grid--cols-' | append: columns
+
+  assign current_tag = nil
+  if current_tags.size > 0
+    assign current_tag = current_tags.first
+  endif
+-%}
+
+{%- paginate blog.articles by articles_per_page -%}
+
+<section
+  class="section-blog section"
+  id="section-{{ section.id }}"
+>
+  <div class="container">
+
+    {%- comment -%} Blog header {%- endcomment -%}
+    <header class="section-blog__header">
+      {%- render 'snippet-breadcrumb' -%}
+
+      <div class="section-blog__title-row">
+        <h1 class="section-blog__title">{{ blog.title | escape }}</h1>
+
+        {%- if section.settings.show_article_count -%}
+          <p class="section-blog__count">
+            {{ 'blog.grid.article_count' | t: count: blog.articles_count }}
+          </p>
+        {%- endif -%}
+      </div>
+
+      {%- if section.settings.show_tag_filter and blog.all_tags.size > 0 -%}
+        <nav class="section-blog__tag-nav" aria-label="{{ 'blog.grid.filter_by_tag' | t }}">
+          <ul class="section-blog__tag-list" role="list">
+            <li class="section-blog__tag-item">
+              <a
+                href="{{ blog.url }}"
+                class="section-blog__tag-link{% unless current_tag %} section-blog__tag-link--active{% endunless %}"
+              >
+                {{ 'blog.grid.all_posts' | t }}
+              </a>
+            </li>
+            {%- for tag in blog.all_tags -%}
+              <li class="section-blog__tag-item">
+                <a
+                  href="{{ blog.url }}/tagged/{{ tag | handleize }}"
+                  class="section-blog__tag-link{% if current_tag == tag %} section-blog__tag-link--active{% endif %}"
+                >
+                  {{ tag }}
+                </a>
+              </li>
+            {%- endfor -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </header>
+
+    {%- comment -%} Article grid {%- endcomment -%}
+    {%- if blog.articles.size > 0 -%}
+      <div class="section-blog-grid__grid {{ col_class }}">
+        {%- for article in blog.articles -%}
+          {%- render 'snippet-article-card',
+            article: article,
+            show_excerpt: section.settings.show_excerpt,
+            show_date: section.settings.show_date,
+            show_author: section.settings.show_author,
+            show_tags: section.settings.show_tags,
+            show_image: section.settings.show_images,
+            image_ratio: section.settings.image_ratio,
+            heading_level: 'h2'
+          -%}
+        {%- endfor -%}
+      </div>
+
+      {%- comment -%} Pagination {%- endcomment -%}
+      {%- if paginate.pages > 1 -%}
+        <nav class="section-blog__pagination" aria-label="{{ 'general.pagination.label' | t }}">
+          {%- if paginate.previous -%}
+            <a class="section-blog__pagination-link section-blog__pagination-link--prev" href="{{ paginate.previous.url }}">
+              {%- render 'icon', name: 'chevron-left', size: 18 -%}
+              {{ 'general.pagination.previous' | t }}
+            </a>
+          {%- endif -%}
+
+          <span class="section-blog__pagination-info">
+            {{ 'general.pagination.page' | t: number: paginate.current_page }}
+            {{ 'general.pagination.of' | t }}
+            {{ paginate.pages }}
+          </span>
+
+          {%- if paginate.next -%}
+            <a class="section-blog__pagination-link section-blog__pagination-link--next" href="{{ paginate.next.url }}">
+              {{ 'general.pagination.next' | t }}
+              {%- render 'icon', name: 'chevron-right', size: 18 -%}
+            </a>
+          {%- endif -%}
+        </nav>
+      {%- endif -%}
+
+    {%- else -%}
+      <div class="section-blog__empty">
+        <p>{{ 'blog.grid.no_articles' | t }}</p>
+        <a href="{{ routes.root_url }}" class="button button--outline">
+          {{ 'general.continue_shopping' | t }}
+        </a>
+      </div>
+    {%- endif -%}
+
+  </div>
+</section>
+
+{%- endpaginate -%}
+
+{% schema %}
+{
+  "name": "Blog grid",
+  "tag": "section",
+  "class": "section-blog-wrapper",
+  "settings": [
+    {
+      "type": "range",
+      "id": "articles_per_page",
+      "min": 3,
+      "max": 24,
+      "step": 3,
+      "label": "Articles per page",
+      "default": 9
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 3
+    },
+    {
+      "type": "header",
+      "content": "Card content"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_images",
+      "label": "Show article images",
+      "default": true
+    },
+    {
+      "type": "select",
+      "id": "image_ratio",
+      "label": "Image ratio",
+      "default": "landscape",
+      "options": [
+        { "value": "landscape", "label": "Landscape (4:3)" },
+        { "value": "square",    "label": "Square (1:1)" },
+        { "value": "portrait",  "label": "Portrait (3:4)" }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "id": "show_excerpt",
+      "label": "Show article excerpt",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_date",
+      "label": "Show publish date",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_author",
+      "label": "Show author name",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tags",
+      "label": "Show article tags",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_article_count",
+      "label": "Show article count",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_tag_filter",
+      "label": "Show tag filter bar",
+      "default": true
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog grid",
+      "settings": {
+        "articles_per_page": 9,
+        "columns_desktop": 3,
+        "show_images": true,
+        "show_excerpt": true,
+        "show_date": true
+      }
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-blog {
+    padding-block: var(--space-12) var(--space-16);
+  }
+
+  .section-blog__header {
+    margin-bottom: var(--space-10);
+  }
+
+  .section-blog__title-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--space-4);
+    flex-wrap: wrap;
+    margin-bottom: var(--space-6);
+  }
+
+  .section-blog__title {
+    font-size: var(--font-size-h2);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-tight);
+  }
+
+  .section-blog__count {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  /* Tag filter nav */
+  .section-blog__tag-nav {
+    overflow-x: auto;
+    padding-bottom: var(--space-1);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .section-blog__tag-list {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: var(--space-2);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    min-width: max-content;
+  }
+
+  .section-blog__tag-link {
+    display: inline-block;
+    padding: var(--space-2) var(--space-4);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--duration-fast) var(--ease-out),
+                color var(--duration-fast) var(--ease-out),
+                border-color var(--duration-fast) var(--ease-out);
+  }
+
+  .section-blog__tag-link:hover,
+  .section-blog__tag-link--active {
+    background-color: var(--color-brand-primary);
+    border-color: var(--color-brand-primary);
+    color: var(--color-text-inverse);
+  }
+
+  /* Grid */
+  .section-blog-grid__grid {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .section-blog-grid__grid--cols-2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .section-blog-grid__grid--cols-4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media screen and (max-width: 1024px) {
+    .section-blog-grid__grid,
+    .section-blog-grid__grid--cols-4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 640px) {
+    .section-blog-grid__grid,
+    .section-blog-grid__grid--cols-2,
+    .section-blog-grid__grid--cols-3,
+    .section-blog-grid__grid--cols-4 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Article card */
+  .article-card {
+    display: flex;
+    flex-direction: column;
+    background-color: var(--color-surface-raised);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    transition: box-shadow var(--duration-normal) var(--ease-out),
+                transform var(--duration-normal) var(--ease-out);
+  }
+
+  .article-card:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-2px);
+  }
+
+  .article-card__image-link {
+    display: block;
+    overflow: hidden;
+  }
+
+  .article-card__image-wrapper {
+    overflow: hidden;
+  }
+
+  .article-card__image-wrapper--landscape { aspect-ratio: 4 / 3; }
+  .article-card__image-wrapper--square    { aspect-ratio: 1 / 1; }
+  .article-card__image-wrapper--portrait  { aspect-ratio: 3 / 4; }
+
+  .article-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--duration-slow) var(--ease-out);
+  }
+
+  .article-card:hover .article-card__image {
+    transform: scale(1.04);
+  }
+
+  .article-card__body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-5) var(--space-6);
+    flex: 1;
+  }
+
+  .article-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .article-card__tag {
+    display: inline-block;
+    padding: var(--space-0-5) var(--space-2);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+    background-color: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+    border-radius: var(--radius-full);
+    text-decoration: none;
+  }
+
+  .article-card__title {
+    font-size: var(--font-size-xl);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-semibold);
+    line-height: var(--line-height-snug);
+    margin: 0;
+  }
+
+  .article-card__title-link {
+    color: var(--color-text-primary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .article-card__title-link:hover {
+    color: var(--color-brand-primary);
+  }
+
+  .article-card__excerpt {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+    flex: 1;
+  }
+
+  .article-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-top: auto;
+  }
+
+  .article-card__date {
+    color: var(--color-text-secondary);
+  }
+
+  .article-card__author::before {
+    content: "·";
+    margin-right: var(--space-2);
+  }
+
+  .article-card__read-more {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    margin-top: var(--space-2);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    transition: gap var(--duration-fast) var(--ease-out);
+  }
+
+  .article-card__read-more:hover {
+    gap: var(--space-2);
+  }
+
+  /* Pagination */
+  .section-blog__pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-6);
+    margin-top: var(--space-12);
+    padding-top: var(--space-8);
+    border-top: 1px solid var(--color-border-subtle);
+  }
+
+  .section-blog__pagination-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .section-blog__pagination-link:hover {
+    color: var(--color-brand-primary-hover);
+  }
+
+  .section-blog__pagination-info {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  /* Empty state */
+  .section-blog__empty {
+    text-align: center;
+    padding-block: var(--space-16);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-6);
+  }
+
+  .section-blog__empty p {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-blog {
+      padding-block: var(--space-8) var(--space-12);
+    }
+  }
+</style>

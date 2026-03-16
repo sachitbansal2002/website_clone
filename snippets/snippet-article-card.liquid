@@ -1,0 +1,92 @@
+{% comment %}
+  snippet-article-card.liquid
+  Article (blog post) preview card.
+
+  Usage:
+    {%- render 'snippet-article-card', article: article, show_excerpt: true -%}
+
+  Parameters:
+    article       {object}  Required. Shopify article object.
+    show_excerpt  {boolean} Optional. Show article excerpt. Default: true.
+    show_date     {boolean} Optional. Show published date. Default: true.
+    show_author   {boolean} Optional. Show author name. Default: false.
+    show_tags     {boolean} Optional. Show article tags. Default: false.
+    show_image    {boolean} Optional. Show featured image. Default: true.
+    image_ratio   {string}  Optional. 'square', 'landscape' (default), 'portrait'.
+    heading_level {string}  Optional. Heading tag: 'h2', 'h3' (default).
+    class         {string}  Optional. Extra CSS classes on the card.
+{% endcomment %}
+
+{%- liquid
+  assign card_show_excerpt = show_excerpt | default: true
+  assign card_show_date    = show_date    | default: true
+  assign card_show_author  = show_author  | default: false
+  assign card_show_tags    = show_tags    | default: false
+  assign card_show_image   = show_image   | default: true
+  assign card_image_ratio  = image_ratio  | default: 'landscape'
+  assign card_heading      = heading_level | default: 'h3'
+-%}
+
+<article
+  class="article-card{% if class != blank %} {{ class }}{% endif %}"
+  aria-labelledby="article-{{ article.id }}-title"
+>
+  {%- if card_show_image and article.image != blank -%}
+    <a class="article-card__image-link" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+      <div class="article-card__image-wrapper article-card__image-wrapper--{{ card_image_ratio }}">
+        {{- article.image
+          | image_url: width: 720
+          | image_tag:
+            loading: 'lazy',
+            class: 'article-card__image',
+            alt: article.image.alt | default: article.title | escape,
+            widths: '360, 540, 720',
+            sizes: '(min-width: 1024px) 400px, (min-width: 768px) 50vw, 100vw'
+        -}}
+      </div>
+    </a>
+  {%- endif -%}
+
+  <div class="article-card__body">
+    {%- if card_show_tags and article.tags.size > 0 -%}
+      <ul class="article-card__tags" role="list">
+        {%- for tag in article.tags limit: 2 -%}
+          <li>
+            <a href="{{ blog.url }}/tagged/{{ tag | handleize }}" class="article-card__tag">
+              {{- tag -}}
+            </a>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- endif -%}
+
+    <{{ card_heading }} id="article-{{ article.id }}-title" class="article-card__title">
+      <a class="article-card__title-link" href="{{ article.url }}">
+        {{- article.title | escape -}}
+      </a>
+    </{{ card_heading }}>
+
+    {%- if card_show_excerpt and article.excerpt_or_content != blank -%}
+      <p class="article-card__excerpt">
+        {{- article.excerpt_or_content | strip_html | truncate: 120 -}}
+      </p>
+    {%- endif -%}
+
+    <footer class="article-card__meta">
+      {%- if card_show_date -%}
+        <time class="article-card__date" datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+          {{- article.published_at | date: '%B %d, %Y' -}}
+        </time>
+      {%- endif -%}
+
+      {%- if card_show_author -%}
+        <span class="article-card__author">{{ 'blog.article.by_author' | t: author: article.author }}</span>
+      {%- endif -%}
+    </footer>
+
+    <a class="article-card__read-more" href="{{ article.url }}" aria-label="{{ 'blog.article.read_more_title' | t: title: article.title | escape }}">
+      {{ 'blog.article.read_more' | t }}
+      {%- render 'icon', name: 'arrow-right', size: 16 -%}
+    </a>
+  </div>
+</article>

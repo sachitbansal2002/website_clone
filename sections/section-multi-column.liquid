@@ -1,0 +1,404 @@
+{% comment %}
+  section-multi-column.liquid
+  2–4 column layout with optional icons, headings, text, and links.
+  Commonly used for value propositions, feature highlights, team bios,
+  or "how it works" steps.
+{% endcomment %}
+
+{%- liquid
+  assign columns = section.settings.columns_desktop | default: 3
+  assign col_class = 'section-multi-column__grid--' | append: columns
+  assign align_class = 'section-multi-column--align-' | append: section.settings.text_alignment
+  assign bg_class = ''
+  if section.settings.color_scheme == 'surface'
+    assign bg_class = 'section-multi-column--surface'
+  elsif section.settings.color_scheme == 'primary'
+    assign bg_class = 'section-multi-column--primary'
+  endif
+-%}
+
+<section
+  class="section-multi-column section {{ align_class }} {{ bg_class }}"
+  id="section-{{ section.id }}"
+>
+  <div class="container">
+    {%- if section.settings.subheading != blank or section.settings.heading != blank -%}
+      <header class="section-multi-column__header">
+        {%- if section.settings.subheading != blank -%}
+          <p class="section-multi-column__subheading">{{ section.settings.subheading | escape }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="section-multi-column__heading">{{ section.settings.heading | escape }}</h2>
+        {%- endif -%}
+        {%- if section.settings.intro != blank -%}
+          <p class="section-multi-column__intro">{{ section.settings.intro | escape }}</p>
+        {%- endif -%}
+      </header>
+    {%- endif -%}
+
+    {%- if section.blocks.size > 0 -%}
+      <div class="section-multi-column__grid {{ col_class }}">
+        {%- for block in section.blocks -%}
+          {%- if block.type == 'column' -%}
+            <div class="section-multi-column__col" {{ block.shopify_attributes }}>
+              {%- if block.settings.icon != blank -%}
+                <div class="section-multi-column__icon-wrapper" aria-hidden="true">
+                  {%- render 'icon', name: block.settings.icon, size: 32 -%}
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.image != blank -%}
+                <div class="section-multi-column__image-wrapper">
+                  {{- block.settings.image
+                    | image_url: width: 400
+                    | image_tag:
+                      loading: 'lazy',
+                      class: 'section-multi-column__image',
+                      alt: block.settings.image.alt | default: block.settings.heading | escape,
+                      widths: '200, 300, 400',
+                      sizes: '(min-width: 1024px) 300px, (min-width: 768px) 45vw, 90vw'
+                  -}}
+                </div>
+              {%- endif -%}
+
+              {%- if block.settings.heading != blank -%}
+                <h3 class="section-multi-column__col-heading">{{ block.settings.heading | escape }}</h3>
+              {%- endif -%}
+
+              {%- if block.settings.text != blank -%}
+                <div class="section-multi-column__col-text rte">{{ block.settings.text }}</div>
+              {%- endif -%}
+
+              {%- if block.settings.button_label != blank and block.settings.button_url != blank -%}
+                <div class="section-multi-column__col-cta">
+                  {%- render 'button',
+                    label: block.settings.button_label,
+                    url: block.settings.button_url,
+                    variant: 'outline',
+                    size: 'sm'
+                  -%}
+                </div>
+              {%- endif -%}
+            </div>
+          {%- endif -%}
+        {%- endfor -%}
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Multi-column",
+  "tag": "section",
+  "class": "section-multi-column-wrapper",
+  "settings": [
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": ""
+    },
+    {
+      "type": "text",
+      "id": "intro",
+      "label": "Intro text",
+      "default": ""
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 4,
+      "step": 1,
+      "label": "Number of columns (desktop)",
+      "default": 3
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "default": "left",
+      "options": [
+        { "value": "left",   "label": "Left" },
+        { "value": "center", "label": "Center" }
+      ]
+    },
+    {
+      "type": "select",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "default",
+      "options": [
+        { "value": "default", "label": "Default (white)" },
+        { "value": "surface", "label": "Light gray" },
+        { "value": "primary", "label": "Brand primary" }
+      ]
+    }
+  ],
+  "blocks": [
+    {
+      "type": "column",
+      "name": "Column",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "default": "check-circle",
+          "options": [
+            { "value": "",            "label": "No icon" },
+            { "value": "check-circle","label": "Check circle" },
+            { "value": "star",        "label": "Star" },
+            { "value": "heart",       "label": "Heart" },
+            { "value": "lock",        "label": "Lock" },
+            { "value": "info",        "label": "Info" },
+            { "value": "warning",     "label": "Warning" },
+            { "value": "share",       "label": "Share" },
+            { "value": "search",      "label": "Search" },
+            { "value": "cart",        "label": "Cart" }
+          ]
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Image (optional, replaces icon)"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Column heading"
+        },
+        {
+          "type": "richtext",
+          "id": "text",
+          "label": "Content",
+          "default": "<p>Describe what makes this feature special.</p>"
+        },
+        {
+          "type": "text",
+          "id": "button_label",
+          "label": "Link label",
+          "default": ""
+        },
+        {
+          "type": "url",
+          "id": "button_url",
+          "label": "Link URL"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Multi-column",
+      "settings": {
+        "columns_desktop": 3,
+        "text_alignment": "left"
+      },
+      "blocks": [
+        {
+          "type": "column",
+          "settings": {
+            "icon": "check-circle",
+            "heading": "Feature one",
+            "text": "<p>Explain this feature and why it matters to your customers.</p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "icon": "star",
+            "heading": "Feature two",
+            "text": "<p>Explain this feature and why it matters to your customers.</p>"
+          }
+        },
+        {
+          "type": "column",
+          "settings": {
+            "icon": "heart",
+            "heading": "Feature three",
+            "text": "<p>Explain this feature and why it matters to your customers.</p>"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+<style>
+  .section-multi-column {
+    padding-block: var(--space-16);
+  }
+
+  .section-multi-column--surface {
+    background-color: var(--color-surface);
+  }
+
+  .section-multi-column--primary {
+    background-color: var(--color-brand-primary);
+    color: var(--color-text-inverse);
+  }
+
+  .section-multi-column--primary .section-multi-column__subheading {
+    color: var(--color-brand-secondary);
+  }
+
+  .section-multi-column--primary .section-multi-column__heading,
+  .section-multi-column--primary .section-multi-column__intro,
+  .section-multi-column--primary .section-multi-column__col-heading {
+    color: var(--color-text-inverse);
+  }
+
+  .section-multi-column--primary .section-multi-column__col-text,
+  .section-multi-column--primary .section-multi-column__icon-wrapper {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  .section-multi-column__header {
+    margin-bottom: var(--space-12);
+    text-align: center;
+  }
+
+  .section-multi-column--align-left .section-multi-column__header {
+    text-align: left;
+  }
+
+  .section-multi-column__subheading {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--letter-spacing-wider);
+    text-transform: uppercase;
+    color: var(--color-brand-primary);
+    margin-bottom: var(--space-3);
+  }
+
+  .section-multi-column__heading {
+    font-size: var(--font-size-h2);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    line-height: var(--line-height-tight);
+    color: var(--color-text-primary);
+    margin-bottom: var(--space-4);
+  }
+
+  .section-multi-column__intro {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    max-width: 60ch;
+    margin-inline: auto;
+    line-height: var(--line-height-relaxed);
+  }
+
+  .section-multi-column--align-left .section-multi-column__intro {
+    margin-inline: 0;
+  }
+
+  /* Grid */
+  .section-multi-column__grid {
+    display: grid;
+    gap: var(--space-8);
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .section-multi-column__grid--2 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .section-multi-column__grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .section-multi-column__grid--4 {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  @media screen and (max-width: 1024px) {
+    .section-multi-column__grid--4 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-multi-column__grid,
+    .section-multi-column__grid--2,
+    .section-multi-column__grid--3,
+    .section-multi-column__grid--4 {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Column item */
+  .section-multi-column__col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .section-multi-column--align-center .section-multi-column__col {
+    align-items: center;
+    text-align: center;
+  }
+
+  .section-multi-column__icon-wrapper {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    width: 56px;
+    height: 56px;
+    background-color: color-mix(in srgb, var(--color-brand-primary) 10%, transparent);
+    border-radius: var(--radius-xl);
+    color: var(--color-brand-primary);
+    padding: var(--space-3);
+    flex-shrink: 0;
+  }
+
+  .section-multi-column--align-center .section-multi-column__icon-wrapper {
+    margin-inline: auto;
+  }
+
+  .section-multi-column__image-wrapper {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+  }
+
+  .section-multi-column__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .section-multi-column__col-heading {
+    font-size: var(--font-size-h5);
+    font-family: var(--font-family-heading);
+    font-weight: var(--font-weight-heading);
+    color: var(--color-text-primary);
+    line-height: var(--line-height-snug);
+  }
+
+  .section-multi-column__col-text {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    line-height: var(--line-height-relaxed);
+  }
+
+  .section-multi-column--primary .section-multi-column__icon-wrapper {
+    background-color: rgba(255, 255, 255, 0.15);
+    color: var(--color-text-inverse);
+  }
+
+  @media screen and (max-width: 768px) {
+    .section-multi-column {
+      padding-block: var(--space-12);
+    }
+  }
+</style>
