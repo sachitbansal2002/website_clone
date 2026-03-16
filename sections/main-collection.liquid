@@ -1,0 +1,1280 @@
+{% comment %}
+  main-collection.liquid
+  Collection page: hero header, filter/sort toolbar, product grid with pagination,
+  and optional SEO content block at page bottom.
+
+  Owned by: Product + Collection Agent
+  Template: templates/collection.json
+{% endcomment %}
+
+{%- liquid
+  assign cols_desktop   = section.settings.columns_desktop | default: 4
+  assign cols_mobile    = section.settings.columns_mobile | default: 2
+  assign per_page       = section.settings.products_per_page | default: 12
+  assign filter_layout  = section.settings.filter_layout | default: 'sidebar'
+  assign enable_filter  = section.settings.enable_filtering
+  assign enable_sort    = section.settings.enable_sorting
+  assign show_quick_add = section.settings.show_quick_add
+  assign show_coll_img  = section.settings.show_collection_image
+  assign show_coll_desc = section.settings.show_collection_description
+  assign show_seo       = section.settings.show_seo_content
+
+  assign collection_intro      = collection.metafields.custom.collection_intro.value
+  assign hero_subheadline      = collection.metafields.custom.hero_subheadline.value
+  assign badge_list            = collection.metafields.custom.badge_list.value
+  assign featured_product_list = collection.metafields.custom.featured_products.value
+  assign empty_msg             = collection.metafields.custom.empty_collection_message.value | default: 'products.collection.empty' | t
+  assign seo_bottom            = collection.metafields.custom.seo_bottom_content.value
+
+  assign has_filters = false
+  if enable_filter and collection.filters.size > 0
+    assign has_filters = true
+  endif
+
+  assign layout_class = 'layout--full'
+  if has_filters and filter_layout == 'sidebar'
+    assign layout_class = 'layout--with-sidebar'
+  endif
+-%}
+
+<section
+  class="section-main-collection"
+  id="section-{{ section.id }}"
+  data-section-id="{{ section.id }}"
+  data-section-type="collection"
+>
+
+  {%- comment -%} ==============================
+      COLLECTION HERO
+  ============================== {%- endcomment -%}
+  <div class="collection-hero{% if show_coll_img and collection.image %} collection-hero--has-image{% endif %}">
+
+    {%- if show_coll_img and collection.image -%}
+      <div class="collection-hero__bg" aria-hidden="true">
+        {{
+          collection.image
+          | image_url: width: 1800
+          | image_tag:
+            loading: 'eager',
+            fetchpriority: 'high',
+            alt: collection.title | escape,
+            class: 'collection-hero__bg-img',
+            widths: '600, 900, 1200, 1800',
+            sizes: '100vw'
+        }}
+      </div>
+    {%- endif -%}
+
+    <div class="container collection-hero__content">
+
+      {%- render 'breadcrumbs' -%}
+
+      <h1 class="collection-hero__title">{{ collection.title }}</h1>
+
+      {%- if hero_subheadline != blank -%}
+        <p class="collection-hero__subheadline">{{ hero_subheadline }}</p>
+      {%- elsif show_coll_desc and collection_intro != blank -%}
+        <p class="collection-hero__subheadline">{{ collection_intro }}</p>
+      {%- elsif show_coll_desc and collection.description != blank -%}
+        <p class="collection-hero__subheadline">{{ collection.description | strip_html | truncate: 200 }}</p>
+      {%- endif -%}
+
+      {%- comment -%} Collection trust badges {%- endcomment -%}
+      {%- if badge_list != blank -%}
+        <div class="collection-hero__badges">
+          {%- render 'trust-badges', badges: badge_list, class: 'trust-badges--hero' -%}
+        </div>
+      {%- endif -%}
+
+    </div>
+  </div>
+
+  {%- comment -%} ==============================
+      TOOLBAR (sort + filter toggle + count)
+  ============================== {%- endcomment -%}
+  <div class="container">
+    <div class="collection-toolbar" id="collection-toolbar-{{ section.id }}" data-collection-toolbar>
+
+      <div class="collection-toolbar__left">
+
+        {%- if has_filters and filter_layout == 'drawer' -%}
+          <button
+            type="button"
+            class="collection-toolbar__filter-btn button button--outline button--sm"
+            data-filter-drawer-trigger
+            aria-expanded="false"
+            aria-controls="filter-drawer-{{ section.id }}"
+          >
+            {%- render 'icon', name: 'menu', size: 16 -%}
+            {{ 'collection.toolbar.filter' | t | default: 'Filter' }}
+            {%- if collection.filters.size > 0 -%}
+              <span
+                class="collection-toolbar__filter-count"
+                data-active-filter-count
+                style="display:none"
+              >0</span>
+            {%- endif -%}
+          </button>
+        {%- endif -%}
+
+        <span class="collection-toolbar__count" data-product-count aria-live="polite">
+          {%- if collection.products_count == 1 -%}
+            {{ 'collection.toolbar.product_count_one' | t: count: collection.products_count | default: collection.products_count | append: ' product' }}
+          {%- else -%}
+            {{ 'collection.toolbar.product_count' | t: count: collection.products_count | default: collection.products_count | append: ' products' }}
+          {%- endif -%}
+        </span>
+
+      </div>
+
+      <div class="collection-toolbar__right">
+
+        {%- if enable_sort -%}
+          <div class="collection-toolbar__sort">
+            <label
+              for="sort-{{ section.id }}"
+              class="collection-toolbar__sort-label visually-hidden"
+            >
+              {{ 'collection.toolbar.sort_by' | t | default: 'Sort by' }}
+            </label>
+            <div class="select-wrapper collection-toolbar__sort-wrapper">
+              <select
+                id="sort-{{ section.id }}"
+                class="select collection-toolbar__sort-select"
+                name="sort_by"
+                data-sort-select
+                aria-label="{{ 'collection.toolbar.sort_by' | t | default: 'Sort by' }}"
+              >
+                {%- for option in collection.sort_options -%}
+                  <option
+                    value="{{ option.value }}"
+                    {% if collection.sort_by == option.value %}selected{% endif %}
+                  >
+                    {{ option.name }}
+                  </option>
+                {%- endfor -%}
+              </select>
+              {%- render 'icon', name: 'chevron-down', size: 16, class: 'select-icon' -%}
+            </div>
+          </div>
+        {%- endif -%}
+
+        {%- comment -%} Grid/list view toggle (optional, CSS only) {%- endcomment -%}
+        <div class="collection-toolbar__view-toggle" data-view-toggle aria-label="{{ 'collection.toolbar.view' | t | default: 'View' }}" role="group">
+          <button
+            type="button"
+            class="collection-toolbar__view-btn is-active"
+            data-view="grid"
+            aria-label="{{ 'collection.toolbar.grid_view' | t | default: 'Grid view' }}"
+            aria-pressed="true"
+          >
+            {%- render 'icon', name: 'menu', size: 16 -%}
+          </button>
+          <button
+            type="button"
+            class="collection-toolbar__view-btn"
+            data-view="list"
+            aria-label="{{ 'collection.toolbar.list_view' | t | default: 'List view' }}"
+            aria-pressed="false"
+          >
+            {%- render 'icon', name: 'menu', size: 18 -%}
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  {%- comment -%} ==============================
+      ACTIVE FILTER PILLS (if any)
+  ============================== {%- endcomment -%}
+  {%- if has_filters -%}
+    {%- liquid
+      assign has_active = false
+      for filter in collection.filters
+        for value in filter.active_values
+          assign has_active = true
+          break
+        endfor
+        if filter.type == 'price_range' and filter.min_value.value or filter.max_value.value
+          assign has_active = true
+        endif
+        if has_active
+          break
+        endif
+      endfor
+    -%}
+
+    {%- if has_active -%}
+      <div class="container">
+        <div class="active-filters" data-active-filters>
+          {%- for filter in collection.filters -%}
+            {%- for value in filter.active_values -%}
+              <a
+                href="{{ value.url_to_remove }}"
+                class="active-filter-pill"
+                aria-label="{{ 'collection.filters.remove' | t | default: 'Remove filter' }}: {{ value.label }}"
+              >
+                <span>{{ value.label }}</span>
+                {%- render 'icon', name: 'close', size: 12 -%}
+              </a>
+            {%- endfor -%}
+            {%- if filter.type == 'price_range' -%}
+              {%- if filter.min_value.value or filter.max_value.value -%}
+                <a href="{{ filter.url_to_remove }}" class="active-filter-pill">
+                  <span>
+                    {{- filter.min_value.value | default: 0 | money -}}
+                    –
+                    {{- filter.max_value.value | default: filter.range_max | money -}}
+                  </span>
+                  {%- render 'icon', name: 'close', size: 12 -%}
+                </a>
+              {%- endif -%}
+            {%- endif -%}
+          {%- endfor -%}
+
+          <a
+            href="{{ collection.url }}"
+            class="active-filters__clear"
+            data-clear-filters
+          >
+            {{ 'collection.filters.clear_all' | t | default: 'Clear all' }}
+          </a>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  {%- comment -%} ==============================
+      MAIN CONTENT (sidebar + grid)
+  ============================== {%- endcomment -%}
+  <div class="container">
+    <div class="collection-layout collection-layout--{{ layout_class }}">
+
+      {%- comment -%} SIDEBAR FILTERS {%- endcomment -%}
+      {%- if has_filters and filter_layout == 'sidebar' -%}
+        <aside
+          class="collection-sidebar"
+          id="collection-sidebar-{{ section.id }}"
+          data-filter-sidebar
+          aria-label="{{ 'collection.filters.aria_label' | t | default: 'Product filters' }}"
+        >
+          <div class="collection-sidebar__header">
+            <h2 class="collection-sidebar__heading">
+              {{ 'collection.filters.heading' | t | default: 'Filter' }}
+            </h2>
+            <button
+              type="button"
+              class="collection-sidebar__clear visually-hidden"
+              data-clear-sidebar-filters
+              aria-label="{{ 'collection.filters.clear_all' | t | default: 'Clear all filters' }}"
+            >
+              {{ 'collection.filters.clear_all' | t | default: 'Clear all' }}
+            </button>
+          </div>
+
+          {%- for filter in collection.filters -%}
+            <div class="filter-group" data-filter-group>
+
+              {%- if filter.type == 'list' -%}
+
+                <details class="filter-group__details" open>
+                  <summary class="filter-group__summary">
+                    <span class="filter-group__label">{{ filter.label }}</span>
+                    {%- render 'icon', name: 'chevron-down', size: 16, class: 'filter-group__icon' -%}
+                  </summary>
+                  <div class="filter-group__options">
+                    {%- for value in filter.values -%}
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          name="{{ value.param_name }}"
+                          value="{{ value.value }}"
+                          class="filter-option__input visually-hidden"
+                          {% if value.active %}checked{% endif %}
+                          {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                          data-filter-input
+                        >
+                        <span class="filter-option__custom-check" aria-hidden="true"></span>
+                        <span class="filter-option__label">
+                          {{ value.label }}
+                          <span class="filter-option__count">({{ value.count }})</span>
+                        </span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </details>
+
+              {%- elsif filter.type == 'price_range' -%}
+
+                <details class="filter-group__details" open>
+                  <summary class="filter-group__summary">
+                    <span class="filter-group__label">{{ filter.label }}</span>
+                    {%- render 'icon', name: 'chevron-down', size: 16, class: 'filter-group__icon' -%}
+                  </summary>
+                  <div class="filter-group__options filter-group__options--price">
+                    <div class="price-range" data-price-range>
+                      <div class="price-range__inputs">
+                        <div class="price-range__input-wrap">
+                          <label for="price-min-{{ section.id }}" class="price-range__label">
+                            {{ 'collection.filters.from' | t | default: 'From' }}
+                          </label>
+                          <div class="price-range__input-group">
+                            <span class="price-range__currency">{{ cart.currency.symbol }}</span>
+                            <input
+                              type="number"
+                              id="price-min-{{ section.id }}"
+                              name="{{ filter.min_value.param_name }}"
+                              class="price-range__input"
+                              value="{{ filter.min_value.value | divided_by: 100.0 | ceil }}"
+                              min="0"
+                              max="{{ filter.range_max | divided_by: 100.0 | ceil }}"
+                              placeholder="0"
+                              data-price-input="min"
+                            >
+                          </div>
+                        </div>
+                        <span class="price-range__separator" aria-hidden="true">–</span>
+                        <div class="price-range__input-wrap">
+                          <label for="price-max-{{ section.id }}" class="price-range__label">
+                            {{ 'collection.filters.to' | t | default: 'To' }}
+                          </label>
+                          <div class="price-range__input-group">
+                            <span class="price-range__currency">{{ cart.currency.symbol }}</span>
+                            <input
+                              type="number"
+                              id="price-max-{{ section.id }}"
+                              name="{{ filter.max_value.param_name }}"
+                              class="price-range__input"
+                              value="{{ filter.max_value.value | divided_by: 100.0 | ceil }}"
+                              min="0"
+                              max="{{ filter.range_max | divided_by: 100.0 | ceil }}"
+                              placeholder="{{ filter.range_max | divided_by: 100.0 | ceil }}"
+                              data-price-input="max"
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </details>
+
+              {%- endif -%}
+
+            </div>
+          {%- endfor -%}
+
+          <div class="filter-sidebar__actions">
+            <button type="button" class="button button--primary button--full" data-filter-apply>
+              {{ 'collection.filters.apply' | t | default: 'Apply Filters' }}
+            </button>
+          </div>
+
+        </aside>
+      {%- endif -%}
+
+      {%- comment -%} ==============================
+          PRODUCT GRID
+      ============================== {%- endcomment -%}
+      <div class="collection-main" data-collection-main>
+
+        {%- paginate collection.products by per_page -%}
+
+          {%- if collection.products_count == 0 -%}
+
+            <div class="collection-empty">
+              {%- render 'icon', name: 'bag', size: 64, class: 'collection-empty__icon' -%}
+              <p class="collection-empty__message">{{ empty_msg }}</p>
+              <a
+                href="{{ routes.all_products_collection_url }}"
+                class="button button--primary"
+              >
+                {{ 'collection.empty.browse_all' | t | default: 'Browse all products' }}
+              </a>
+            </div>
+
+          {%- else -%}
+
+            <div
+              class="product-grid product-grid--{{ cols_desktop }}-cols"
+              id="product-grid-{{ section.id }}"
+              data-product-grid
+              style="--cols-mobile: {{ cols_mobile }};"
+              aria-live="polite"
+              aria-atomic="true"
+            >
+              {%- comment -%}
+                Featured products (pinned via metafield) render first, no duplication.
+              {%- endcomment -%}
+              {%- liquid
+                assign shown_ids = ''
+                if featured_product_list != blank
+                  for fp in featured_product_list
+                    render 'product-card', product: fp, show_quick_add: show_quick_add, collection: collection, columns_desktop: cols_desktop, show_vendor: section.settings.show_vendor, show_rating: section.settings.show_rating
+                    assign shown_ids = shown_ids | append: fp.id | append: ','
+                  endfor
+                endif
+              -%}
+
+              {%- for product in collection.products -%}
+                {%- unless shown_ids contains product.id -%}
+                  {%- render 'product-card',
+                    product: product,
+                    show_quick_add: show_quick_add,
+                    collection: collection,
+                    columns_desktop: cols_desktop,
+                    show_vendor: section.settings.show_vendor,
+                    show_rating: section.settings.show_rating
+                  -%}
+                {%- endunless -%}
+              {%- endfor -%}
+            </div>
+
+            {%- comment -%} Pagination {%- endcomment -%}
+            {%- render 'pagination', paginate: paginate -%}
+
+          {%- endif -%}
+
+        {%- endpaginate -%}
+
+      </div>
+
+    </div>
+  </div>
+
+  {%- comment -%} ==============================
+      FILTER DRAWER (for drawer layout)
+  ============================== {%- endcomment -%}
+  {%- if has_filters and filter_layout == 'drawer' -%}
+    <div
+      class="filter-drawer"
+      id="filter-drawer-{{ section.id }}"
+      data-filter-drawer
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+      aria-label="{{ 'collection.filters.heading' | t | default: 'Filters' }}"
+    >
+      <div class="filter-drawer__overlay" data-filter-drawer-close></div>
+      <div class="filter-drawer__panel">
+        <div class="filter-drawer__header">
+          <h2 class="filter-drawer__title">
+            {{ 'collection.filters.heading' | t | default: 'Filters' }}
+          </h2>
+          <button
+            type="button"
+            class="filter-drawer__close"
+            data-filter-drawer-close
+            aria-label="{{ 'accessibility.close' | t | default: 'Close' }}"
+          >
+            {%- render 'icon', name: 'close', size: 20 -%}
+          </button>
+        </div>
+
+        <div class="filter-drawer__body">
+          {%- for filter in collection.filters -%}
+            <div class="filter-group">
+              {%- if filter.type == 'list' -%}
+                <details class="filter-group__details" open>
+                  <summary class="filter-group__summary">
+                    <span class="filter-group__label">{{ filter.label }}</span>
+                    {%- render 'icon', name: 'chevron-down', size: 16, class: 'filter-group__icon' -%}
+                  </summary>
+                  <div class="filter-group__options">
+                    {%- for value in filter.values -%}
+                      <label class="filter-option">
+                        <input
+                          type="checkbox"
+                          name="{{ value.param_name }}"
+                          value="{{ value.value }}"
+                          class="filter-option__input visually-hidden"
+                          {% if value.active %}checked{% endif %}
+                          {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                          data-filter-input
+                        >
+                        <span class="filter-option__custom-check" aria-hidden="true"></span>
+                        <span class="filter-option__label">
+                          {{ value.label }}
+                          <span class="filter-option__count">({{ value.count }})</span>
+                        </span>
+                      </label>
+                    {%- endfor -%}
+                  </div>
+                </details>
+              {%- endif -%}
+            </div>
+          {%- endfor -%}
+        </div>
+
+        <div class="filter-drawer__footer">
+          <a
+            href="{{ collection.url }}"
+            class="button button--outline button--full"
+            data-clear-drawer-filters
+          >
+            {{ 'collection.filters.clear_all' | t | default: 'Clear all' }}
+          </a>
+          <button
+            type="button"
+            class="button button--primary button--full"
+            data-filter-drawer-apply
+          >
+            {{ 'collection.filters.apply' | t | default: 'View Results' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+  {%- comment -%} ==============================
+      SEO CONTENT (bottom of page, below fold)
+  ============================== {%- endcomment -%}
+  {%- if show_seo and seo_bottom != blank -%}
+    <div class="collection-seo">
+      <div class="container">
+        <div class="collection-seo__content">
+          {{ seo_bottom | newline_to_br }}
+        </div>
+      </div>
+    </div>
+  {%- endif -%}
+
+</section>
+
+{%- comment -%} Collection structured data {%- endcomment -%}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": {{ collection.title | json }},
+  "description": {{ collection.description | strip_html | truncate: 300 | json }},
+  "url": {{ shop.url | append: collection.url | json }}
+}
+</script>
+
+<script src="{{ 'collection-filters.js' | asset_url }}" defer></script>
+
+<style>
+  /* ——— Hero ——— */
+  .collection-hero {
+    position: relative;
+    padding: var(--space-10) 0;
+    background: var(--color-surface);
+    overflow: hidden;
+  }
+
+  .collection-hero--has-image {
+    min-height: 320px;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: var(--space-8);
+  }
+
+  .collection-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .collection-hero__bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to right,
+      rgba(0,0,0,0.6) 0%,
+      rgba(0,0,0,0.3) 60%,
+      rgba(0,0,0,0) 100%
+    );
+  }
+
+  .collection-hero__bg-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .collection-hero__content {
+    position: relative;
+    z-index: 1;
+  }
+
+  .collection-hero--has-image .collection-hero__content {
+    color: var(--color-neutral-0);
+  }
+
+  .collection-hero__title {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-heading);
+    font-family: var(--font-family-heading);
+    margin: var(--space-2) 0 var(--space-3);
+    line-height: 1.1;
+  }
+
+  .collection-hero__subheadline {
+    font-size: var(--font-size-md);
+    color: var(--color-text-secondary);
+    max-width: 600px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .collection-hero--has-image .collection-hero__subheadline {
+    color: rgba(255,255,255,0.85);
+  }
+
+  .collection-hero__badges {
+    margin-top: var(--space-4);
+  }
+
+  .trust-badges--hero .trust-badges__label {
+    color: inherit;
+  }
+
+  /* ——— Toolbar ——— */
+  .collection-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-4);
+    padding: var(--space-4) 0;
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-wrap: wrap;
+  }
+
+  .collection-toolbar__left,
+  .collection-toolbar__right {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+  }
+
+  .collection-toolbar__count {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+  }
+
+  .collection-toolbar__filter-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--color-brand-primary);
+    color: var(--color-neutral-0);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-bold);
+  }
+
+  .collection-toolbar__sort-wrapper {
+    min-width: 160px;
+  }
+
+  .collection-toolbar__sort-select {
+    padding: var(--space-2) var(--space-8) var(--space-2) var(--space-3);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--font-size-sm);
+    background: var(--color-surface-raised);
+    color: var(--color-text-primary);
+    font-family: inherit;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .collection-toolbar__view-toggle {
+    display: flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .collection-toolbar__view-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .collection-toolbar__view-btn.is-active {
+    background: var(--color-neutral-100);
+    color: var(--color-text-primary);
+  }
+
+  /* ——— Active filters ——— */
+  .active-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-3) 0;
+  }
+
+  .active-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--color-brand-primary);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    color: var(--color-brand-primary);
+    text-decoration: none;
+    background: transparent;
+    transition: background-color var(--duration-fast) var(--ease-out);
+  }
+
+  .active-filter-pill:hover {
+    background: color-mix(in srgb, var(--color-brand-primary) 8%, transparent);
+  }
+
+  .active-filters__clear {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    text-decoration: underline;
+    margin-left: var(--space-2);
+    transition: color var(--duration-fast) var(--ease-out);
+  }
+
+  .active-filters__clear:hover {
+    color: var(--color-error);
+  }
+
+  /* ——— Layout ——— */
+  .collection-layout {
+    display: grid;
+    gap: var(--space-8);
+    padding-top: var(--space-6);
+    padding-bottom: var(--space-8);
+  }
+
+  .collection-layout--layout--with-sidebar {
+    grid-template-columns: 260px 1fr;
+  }
+
+  .collection-layout--layout--full {
+    grid-template-columns: 1fr;
+  }
+
+  /* ——— Sidebar ——— */
+  .collection-sidebar {
+    position: sticky;
+    top: calc(var(--header-height, 60px) + var(--space-4));
+    max-height: calc(100vh - var(--header-height, 60px) - var(--space-8));
+    overflow-y: auto;
+  }
+
+  .collection-sidebar__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    margin-bottom: var(--space-4);
+  }
+
+  .collection-sidebar__heading {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+  }
+
+  .filter-group {
+    border-bottom: 1px solid var(--color-border-subtle);
+    padding-bottom: var(--space-1);
+    margin-bottom: var(--space-1);
+  }
+
+  .filter-group__details > summary {
+    list-style: none;
+  }
+
+  .filter-group__details > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .filter-group__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-3) 0;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .filter-group__label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--color-text-primary);
+  }
+
+  .filter-group__icon {
+    color: var(--color-text-secondary);
+    transition: transform var(--duration-fast) var(--ease-out);
+    flex-shrink: 0;
+  }
+
+  .filter-group__details[open] .filter-group__icon {
+    transform: rotate(180deg);
+  }
+
+  .filter-group__options {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-bottom: var(--space-3);
+  }
+
+  .filter-option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    cursor: pointer;
+    padding: var(--space-1) 0;
+  }
+
+  .filter-option__custom-check {
+    width: 18px;
+    height: 18px;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    flex-shrink: 0;
+    transition: border-color var(--duration-fast) var(--ease-out),
+                background-color var(--duration-fast) var(--ease-out);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .filter-option__input:checked + .filter-option__custom-check {
+    border-color: var(--color-brand-primary);
+    background: var(--color-brand-primary);
+  }
+
+  .filter-option__input:checked + .filter-option__custom-check::after {
+    content: '';
+    width: 10px;
+    height: 6px;
+    border: 2px solid #fff;
+    border-top: none;
+    border-right: none;
+    transform: rotate(-45deg) translateY(-1px);
+  }
+
+  .filter-option__label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-primary);
+    line-height: 1.4;
+  }
+
+  .filter-option__count {
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-xs);
+  }
+
+  .filter-option:has(.filter-option__input:disabled) {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  /* ——— Price range ——— */
+  .filter-group__options--price {
+    flex-direction: column;
+  }
+
+  .price-range__inputs {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
+  .price-range__input-wrap {
+    flex: 1;
+  }
+
+  .price-range__label {
+    display: block;
+    font-size: var(--font-size-xs);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-1);
+  }
+
+  .price-range__input-group {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    background: var(--color-surface-raised);
+  }
+
+  .price-range__currency {
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-3);
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-medium);
+    border-right: 1px solid var(--color-border-subtle);
+  }
+
+  .price-range__input {
+    width: 100%;
+    padding: var(--space-2) var(--space-3);
+    border: none;
+    background: none;
+    font-size: var(--font-size-sm);
+    font-family: inherit;
+    color: var(--color-text-primary);
+    -moz-appearance: textfield;
+    appearance: textfield;
+  }
+
+  .price-range__input::-webkit-inner-spin-button,
+  .price-range__input::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .price-range__input:focus {
+    outline: 2px solid var(--color-brand-primary);
+    outline-offset: -2px;
+  }
+
+  .price-range__separator {
+    flex-shrink: 0;
+    color: var(--color-text-secondary);
+  }
+
+  .filter-sidebar__actions {
+    padding-top: var(--space-5);
+  }
+
+  /* ——— Product grid ——— */
+  .product-grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(var(--cols-mobile, 2), 1fr);
+  }
+
+  @media screen and (min-width: 750px) {
+    .product-grid--3-cols { grid-template-columns: repeat(3, 1fr); }
+    .product-grid--4-cols { grid-template-columns: repeat(4, 1fr); }
+    .product-grid--5-cols { grid-template-columns: repeat(5, 1fr); }
+    .product-grid--2-cols { grid-template-columns: repeat(2, 1fr); }
+  }
+
+  @media screen and (min-width: 990px) {
+    .collection-layout--layout--with-sidebar .product-grid--4-cols {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  /* ——— Empty state ——— */
+  .collection-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-4);
+    padding: var(--space-16) var(--space-4);
+    text-align: center;
+  }
+
+  .collection-empty__icon {
+    color: var(--color-neutral-400);
+  }
+
+  .collection-empty__message {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+    margin: 0;
+  }
+
+  /* ——— Filter drawer ——— */
+  .filter-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: var(--z-modal, 600);
+    pointer-events: none;
+    visibility: hidden;
+  }
+
+  .filter-drawer.is-open {
+    pointer-events: all;
+    visibility: visible;
+  }
+
+  .filter-drawer__overlay {
+    position: absolute;
+    inset: 0;
+    background: var(--color-overlay-backdrop);
+    opacity: 0;
+    transition: opacity var(--duration-normal) var(--ease-out);
+  }
+
+  .filter-drawer.is-open .filter-drawer__overlay {
+    opacity: 1;
+  }
+
+  .filter-drawer__panel {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: min(360px, 100%);
+    background: var(--color-surface-raised);
+    display: flex;
+    flex-direction: column;
+    transform: translateX(-100%);
+    transition: transform var(--duration-normal) var(--ease-out);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .filter-drawer.is-open .filter-drawer__panel {
+    transform: translateX(0);
+  }
+
+  .filter-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--space-5) var(--space-5);
+    border-bottom: 1px solid var(--color-border);
+    flex-shrink: 0;
+  }
+
+  .filter-drawer__title {
+    font-size: var(--font-size-lg);
+    font-weight: var(--font-weight-semibold);
+    margin: 0;
+  }
+
+  .filter-drawer__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--color-text-secondary);
+    padding: var(--space-1);
+    border-radius: var(--radius-sm);
+  }
+
+  .filter-drawer__close:hover {
+    color: var(--color-text-primary);
+    background: var(--color-neutral-100);
+  }
+
+  .filter-drawer__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: var(--space-4) var(--space-5);
+  }
+
+  .filter-drawer__footer {
+    padding: var(--space-4) var(--space-5);
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    flex-shrink: 0;
+  }
+
+  /* ——— SEO content ——— */
+  .collection-seo {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border-subtle);
+    padding: var(--space-8) 0;
+    margin-top: var(--space-4);
+  }
+
+  .collection-seo__content {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    line-height: 1.7;
+    max-width: 900px;
+    margin-inline: auto;
+    column-count: 2;
+    column-gap: var(--space-8);
+  }
+
+  @media screen and (max-width: 749px) {
+    .collection-layout--layout--with-sidebar {
+      grid-template-columns: 1fr;
+    }
+
+    .collection-sidebar {
+      display: none;
+    }
+
+    .collection-hero__title {
+      font-size: var(--font-size-2xl);
+    }
+
+    .collection-toolbar__view-toggle {
+      display: none;
+    }
+
+    .collection-seo__content {
+      column-count: 1;
+    }
+  }
+</style>
+
+{%- comment -%}
+  TRACKING AGENT NOTE:
+  - Emit `Theme.events.emit('collection:viewed', { collectionId, collectionTitle })`
+    on page load for analytics.
+  - Emit `Theme.events.emit('collection:filtered', { filters })` when filters change.
+  - Emit `Theme.events.emit('collection:sorted', { sortBy })` when sort changes.
+{%- endcomment -%}
+
+{% schema %}
+{
+  "name": "Collection",
+  "tag": "section",
+  "class": "section-main-collection",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Collection header"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_image",
+      "label": "Show collection image",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_collection_description",
+      "label": "Show collection description",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Product grid"
+    },
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 24,
+      "step": 4,
+      "label": "Products per page",
+      "default": 12
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "min": 2,
+      "max": 5,
+      "step": 1,
+      "label": "Columns on desktop",
+      "default": 4
+    },
+    {
+      "type": "range",
+      "id": "columns_mobile",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "label": "Columns on mobile",
+      "default": 2
+    },
+    {
+      "type": "checkbox",
+      "id": "show_vendor",
+      "label": "Show vendor on product cards",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_rating",
+      "label": "Show star rating on product cards",
+      "default": false
+    },
+    {
+      "type": "checkbox",
+      "id": "show_quick_add",
+      "label": "Enable quick-add button",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "Filtering & sorting"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_filtering",
+      "label": "Enable filtering",
+      "default": true,
+      "info": "Uses Shopify Storefront Filtering. Configure filters in Admin → Search & Discovery."
+    },
+    {
+      "type": "select",
+      "id": "filter_layout",
+      "label": "Filter layout",
+      "options": [
+        { "value": "sidebar", "label": "Sidebar" },
+        { "value": "drawer", "label": "Drawer (mobile-first)" }
+      ],
+      "default": "sidebar"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_sorting",
+      "label": "Enable sorting",
+      "default": true
+    },
+    {
+      "type": "header",
+      "content": "SEO"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_seo_content",
+      "label": "Show SEO content block",
+      "default": true,
+      "info": "Reads from collection metafield: custom.seo_bottom_content. Rendered below the grid."
+    },
+    {
+      "type": "header",
+      "content": "Spacing"
+    },
+    {
+      "type": "range",
+      "id": "padding_top",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding top",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding_bottom",
+      "min": 0,
+      "max": 100,
+      "step": 4,
+      "unit": "px",
+      "label": "Padding bottom",
+      "default": 36
+    }
+  ],
+  "presets": [
+    {
+      "name": "Collection"
+    }
+  ]
+}
+{% endschema %}
