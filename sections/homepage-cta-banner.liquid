@@ -1,0 +1,82 @@
+{{ 'homepage-sections.css' | asset_url | stylesheet_tag }}
+
+<section class="homepage-section" id="HomepageCtaBanner-{{ section.id }}">
+  <div class="homepage-container">
+    <div class="homepage-cta-panel">
+      {% render 'homepage-section-header',
+        kicker: section.settings.kicker,
+        heading: section.settings.heading,
+        subheading: section.settings.subheading,
+        alignment: 'left'
+      %}
+
+      <div class="homepage-button-group">
+        {%- if section.settings.primary_button_label != blank -%}
+          <a class="homepage-btn homepage-btn--primary" href="{{ section.settings.primary_button_link | default: '#' }}" style="background: #ffffff; color: #0f172a;">
+            {{ section.settings.primary_button_label }}
+          </a>
+        {%- endif -%}
+        {%- if section.settings.secondary_button_label != blank -%}
+          <a class="homepage-btn homepage-btn--secondary" href="{{ section.settings.secondary_button_link | default: '#' }}" style="color: #ffffff; border-color: rgba(255,255,255,0.5); background: transparent;">
+            {{ section.settings.secondary_button_label }}
+          </a>
+        {%- endif -%}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Homepage CTA banner",
+  "tag": "section",
+  "class": "section-homepage-cta-banner",
+  "settings": [
+    {
+      "type": "text",
+      "id": "kicker",
+      "label": "Kicker",
+      "default": "Ready to start"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Build your daily routine with confidence"
+    },
+    {
+      "type": "richtext",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "<p>Use this final conversion module for the homepage's strongest call to action.</p>"
+    },
+    {
+      "type": "text",
+      "id": "primary_button_label",
+      "label": "Primary button label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "primary_button_link",
+      "label": "Primary button link"
+    },
+    {
+      "type": "text",
+      "id": "secondary_button_label",
+      "label": "Secondary button label",
+      "default": "Take routine quiz"
+    },
+    {
+      "type": "url",
+      "id": "secondary_button_link",
+      "label": "Secondary button link"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Homepage CTA banner"
+    }
+  ]
+}
+{% endschema %}

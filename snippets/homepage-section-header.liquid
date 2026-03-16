@@ -1,0 +1,20 @@
+{%- liquid
+  assign section_heading = heading | default: ''
+  assign section_subheading = subheading | default: ''
+  assign section_kicker = kicker | default: ''
+  assign section_alignment = alignment | default: 'left'
+-%}
+
+{%- if section_heading != blank or section_subheading != blank or section_kicker != blank -%}
+  <div class="homepage-section-header homepage-section-header--{{ section_alignment }}">
+    {%- if section_kicker != blank -%}
+      <p class="homepage-kicker">{{ section_kicker }}</p>
+    {%- endif -%}
+    {%- if section_heading != blank -%}
+      <h2 class="homepage-heading">{{ section_heading }}</h2>
+    {%- endif -%}
+    {%- if section_subheading != blank -%}
+      <div class="homepage-subheading rte">{{ section_subheading }}</div>
+    {%- endif -%}
+  </div>
+{%- endif -%}
