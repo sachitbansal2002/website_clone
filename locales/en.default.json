@@ -3,7 +3,8 @@
     "pagination": {
       "page": "Page {{ number }}",
       "next": "Next",
-      "previous": "Previous"
+      "previous": "Previous",
+      "aria_label": "Pagination"
     }
   },
 
@@ -23,7 +24,13 @@
     "social_links": "Social media links",
     "payment_methods": "Accepted payment methods",
     "current_price": "Current price",
-    "compare_price": "Original price"
+    "compare_price": "Original price",
+    "close": "Close",
+    "yes": "Yes",
+    "no": "No",
+    "previous_slide": "Previous image",
+    "next_slide": "Next image",
+    "product_media_thumbnails": "Product images"
   },
 
   "footer": {
@@ -43,7 +50,47 @@
       "sold_out_button": "Sold out",
       "quantity": "Quantity",
       "increase_quantity": "Increase quantity for {{ product }}",
-      "decrease_quantity": "Decrease quantity for {{ product }}"
+      "decrease_quantity": "Decrease quantity for {{ product }}",
+      "you_save": "You save",
+      "out_of_5_stars": "out of 5 stars",
+      "reviews": "reviews",
+      "full_description": "Full Description",
+      "how_it_works": "How It Works",
+      "key_ingredients": "Key Ingredients",
+      "one_time_purchase": "One-time purchase",
+      "subscribe_save": "Subscribe & Save",
+      "off": "OFF",
+      "trust_badges": "Trust and guarantee badges",
+      "feature": "Feature",
+      "pairs_well_with": "Pairs Well With"
+    },
+    "collection": {
+      "empty": "No products found. Use fewer filters or browse all products.",
+      "loading": "Loading products..."
+    }
+  },
+
+  "collection": {
+    "toolbar": {
+      "filter": "Filter",
+      "sort_by": "Sort by",
+      "product_count_one": "{{ count }} product",
+      "product_count": "{{ count }} products",
+      "view": "View",
+      "grid_view": "Grid view",
+      "list_view": "List view"
+    },
+    "filters": {
+      "heading": "Filter",
+      "aria_label": "Product filters",
+      "clear_all": "Clear all",
+      "apply": "Apply Filters",
+      "remove": "Remove filter",
+      "from": "From",
+      "to": "To"
+    },
+    "empty": {
+      "browse_all": "Browse all products"
     }
   },
 

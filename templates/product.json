@@ -2,8 +2,49 @@
   "sections": {
     "main": {
       "type": "main-product",
-      "settings": {}
+      "settings": {
+        "show_vendor": true,
+        "show_sku": false,
+        "show_quantity_selector": true,
+        "show_short_description": true,
+        "show_trust_badges": true,
+        "show_benefits": true,
+        "show_share_buttons": false,
+        "media_size": "large",
+        "media_position": "left",
+        "variant_picker_style": "buttons",
+        "sticky_atc": true
+      }
+    },
+    "product-description": {
+      "type": "product-description",
+      "settings": {
+        "heading": "",
+        "accordion_style": true,
+        "show_how_it_works": true,
+        "show_ingredients": true
+      }
+    },
+    "product-guarantee": {
+      "type": "product-guarantee",
+      "settings": {
+        "show_comparison_table": true
+      }
+    },
+    "related-products": {
+      "type": "related-products",
+      "settings": {
+        "heading": "You May Also Like",
+        "products_to_show": 4,
+        "columns_desktop": 4,
+        "columns_mobile": 2
+      }
     }
   },
-  "order": ["main"]
+  "order": [
+    "main",
+    "product-description",
+    "product-guarantee",
+    "related-products"
+  ]
 }
