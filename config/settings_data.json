@@ -1,0 +1,24 @@
+{
+  "current": {
+    "color_primary": "#1a1a2e",
+    "color_accent": "#e94560",
+    "color_accent_hover": "#c73652",
+    "color_success": "#0f9b58",
+    "color_background": "#ffffff",
+    "color_surface": "#f9fafb",
+    "color_border": "#e5e7eb",
+    "color_text": "#1a1a2e",
+    "color_text_subdued": "#6b7280",
+    "cart_type": "drawer",
+    "free_shipping_threshold": 7500,
+    "free_shipping_message": "You're eligible for FREE shipping!",
+    "free_shipping_progress_message": "Add [amount] more for FREE shipping",
+    "cart_note_enabled": false,
+    "cart_upsell_enabled": true,
+    "trust_badges_enabled": true,
+    "trust_badge_1_text": "Secure Checkout",
+    "trust_badge_2_text": "Money-Back Guarantee",
+    "trust_badge_3_text": "Instant Access",
+    "trust_badge_4_text": "5-Star Rated"
+  }
+}

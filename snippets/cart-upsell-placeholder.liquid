@@ -1,0 +1,63 @@
+{% comment %}
+  Cart upsell / cross-sell placeholder.
+
+  Accepts:
+  - context {String} - 'drawer' or 'page' (default: 'page')
+
+  Usage:
+    {% render 'cart-upsell-placeholder', context: 'drawer' %}
+
+  EXTENSION POINT:
+  ─────────────────────────────────────────────────────────────────────────────
+  This snippet is intentionally sparse. Future upsell/cross-sell functionality
+  can be implemented here or injected by an app into the DOM element identified
+  by `[data-cart-upsell]`.
+
+  Recommended approaches:
+    1. Native: Populate this section with a Liquid `recommendations` or
+       `product.metafields.custom.cart_upsell` product reference and render
+       add-to-cart buttons.
+    2. App-based: Apps such as Rebuy, Frequently Bought Together, or CartHook
+       can target `[data-cart-upsell-inject]` to inject their widgets.
+    3. Event-driven: Listen for `privia:cart:updated` and dynamically fetch
+       recommendations via the Shopify Product Recommendations API:
+       `/recommendations/products.json?product_id=X&limit=3&intent=cart`
+
+  The `data-cart-upsell-product-ids` attribute will be populated with the IDs
+  of items currently in the cart so recommendation apps can use them.
+  ─────────────────────────────────────────────────────────────────────────────
+{% endcomment %}
+
+{%- liquid
+  assign context        = context | default: 'page'
+  assign upsell_enabled = settings.cart_upsell_enabled | default: false
+  assign product_ids    = cart.items | map: 'product_id' | join: ','
+-%}
+
+{%- if upsell_enabled -%}
+  <div
+    class="cart-upsell cart-upsell--{{ context }}"
+    data-cart-upsell
+    data-cart-upsell-context="{{ context }}"
+    data-cart-upsell-product-ids="{{ product_ids }}"
+  >
+    {%- comment -%}
+      ── NATIVE UPSELL (future) ──────────────────────────────────────────────
+      When a product metafield `custom.cart_upsell_product` is defined,
+      render it here:
+
+      {%- if cart.items.first.product.metafields.custom.cart_upsell_product != blank -%}
+        {%- assign upsell_product = cart.items.first.product.metafields.custom.cart_upsell_product.value -%}
+        <div class="cart-upsell__native">
+          <p class="cart-upsell__heading">{{ 'cart.upsell.title' | t }}</p>
+          ... render upsell product card ...
+        </div>
+      {%- endif -%}
+      ── /NATIVE UPSELL ─────────────────────────────────────────────────────
+    {%- endcomment -%}
+
+    {{- null -}}
+    <!-- cart-upsell-inject: App widgets inject here via [data-cart-upsell-inject] -->
+    <div data-cart-upsell-inject></div>
+  </div>
+{%- endif -%}

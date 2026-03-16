@@ -1,0 +1,18 @@
+{% comment %}
+  Cart Icon Bubble Section
+  ─────────────────────────
+  Wraps the cart-icon-bubble snippet as a renderable section
+  so it can be re-rendered via the Section Rendering API after cart mutations.
+
+  Section id: cart-icon-bubble
+  Re-render trigger: included in SECTIONS_TO_RENDER in cart.js
+{% endcomment %}
+
+{%- render 'cart-icon-bubble' -%}
+
+{% schema %}
+{
+  "name": "Cart icon",
+  "settings": []
+}
+{% endschema %}

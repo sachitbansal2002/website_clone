@@ -1,0 +1,29 @@
+{% comment %}
+  Renders the header cart icon with item count bubble.
+
+  Usage:
+    {% render 'cart-icon-bubble' %}
+
+  Behavior:
+    - Links to /cart (page fallback) or opens the cart drawer (JS-enhanced).
+    - The JS in cart.js upgrades this link to open the drawer when cart_type = 'drawer'.
+    - The count bubble is re-rendered via the Section Rendering API after cart changes.
+    - The section id for re-rendering is 'cart-icon-bubble'.
+{% endcomment %}
+
+<a
+  id="cart-icon-bubble"
+  href="{{ routes.cart_url }}"
+  class="cart-icon-bubble"
+  aria-label="{{ 'accessibility.open_cart' | t: count: cart.item_count }}"
+  data-cart-type="{{ settings.cart_type }}"
+>
+  {%- render 'icon-cart' -%}
+
+  <span
+    class="cart-icon-bubble__count{% if cart.item_count == 0 %} cart-icon-bubble__count--empty{% endif %}"
+    aria-label="{{ 'accessibility.cart_count' | t: count: cart.item_count }}"
+  >
+    {{- cart.item_count -}}
+  </span>
+</a>

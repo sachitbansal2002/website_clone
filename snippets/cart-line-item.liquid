@@ -1,0 +1,164 @@
+{% comment %}
+  Renders a single cart line item.
+
+  Accepts:
+  - item {Object} - Cart line item object (required)
+  - context {String} - 'drawer' or 'page' — affects layout variant (default: 'page')
+  - index {Number} - 1-based position in cart.items
+
+  Usage:
+    {% render 'cart-line-item', item: item, context: 'drawer', index: forloop.index %}
+{% endcomment %}
+
+{%- liquid
+  assign context = context | default: 'page'
+  assign item_index = index | default: forloop.index
+-%}
+
+<li
+  class="cart-item cart-item--{{ context }}"
+  id="CartItem-{{ item.index }}"
+  data-line-item-key="{{ item.key }}"
+  data-variant-id="{{ item.variant_id }}"
+>
+  {%- comment %} Product image {%- endcomment %}
+  <a href="{{ item.url }}" class="cart-item__image-link" tabindex="-1" aria-hidden="true">
+    {%- if item.image -%}
+      <img
+        class="cart-item__image"
+        src="{{ item.image | image_url: width: 160 }}"
+        alt="{{ item.image.alt | escape }}"
+        width="80"
+        height="80"
+        loading="lazy"
+      >
+    {%- else -%}
+      <div class="cart-item__image cart-item__image--placeholder">
+        {%- render 'icon-box' -%}
+      </div>
+    {%- endif -%}
+  </a>
+
+  <div class="cart-item__details">
+    {%- comment %} Item meta: vendor, title, variant {%- endcomment %}
+    <div class="cart-item__meta">
+      {%- if item.product.vendor != blank and context == 'page' -%}
+        <p class="cart-item__vendor">{{ item.product.vendor }}</p>
+      {%- endif -%}
+
+      <a href="{{ item.url }}" class="cart-item__title">
+        {{- item.product.title | escape -}}
+      </a>
+
+      {%- unless item.product.has_only_default_variant -%}
+        <p class="cart-item__variant">{{ item.variant.title }}</p>
+      {%- endunless -%}
+
+      {%- comment %} Line item properties {%- endcomment %}
+      {%- unless item.properties == empty -%}
+        <ul class="cart-item__properties" role="list">
+          {%- for property in item.properties -%}
+            {%- unless property.last == blank -%}
+              <li class="cart-item__property">
+                {%- if property.first contains '_' == false -%}
+                  <span class="cart-item__property-label">{{ property.first }}: </span>
+                {%- endif -%}
+                {%- if property.last contains '/uploads/' -%}
+                  <a href="{{ property.last }}" class="cart-item__property-value link">{{ property.last | split: '/' | last }}</a>
+                {%- else -%}
+                  <span class="cart-item__property-value">{{ property.last }}</span>
+                {%- endif -%}
+              </li>
+            {%- endunless -%}
+          {%- endfor -%}
+        </ul>
+      {%- endunless -%}
+
+      {%- comment %} Discounts on line item {%- endcomment %}
+      {%- if item.discounts != empty -%}
+        <ul class="cart-item__discounts" role="list" aria-label="{{ 'customer.order.discount' | t }}">
+          {%- for discount in item.discounts -%}
+            <li class="cart-item__discount">
+              {%- render 'icon-tag' -%}
+              {{ discount.title }}
+            </li>
+          {%- endfor -%}
+        </ul>
+      {%- endif -%}
+    </div>
+
+    {%- comment %} Quantity + price row {%- endcomment %}
+    <div class="cart-item__controls">
+      <div class="cart-item__quantity-wrapper">
+        <quantity-input class="quantity-input">
+          <button
+            class="quantity-input__button quantity-input__button--minus"
+            type="button"
+            name="minus"
+            aria-label="{{ 'cart.item.quantity' | t }} minus"
+            {%- if item.quantity <= 1 %} disabled{%- endif -%}
+          >
+            <span aria-hidden="true">&minus;</span>
+          </button>
+          <input
+            class="quantity-input__field"
+            type="number"
+            name="updates[]"
+            id="Drawer-quantity-{{ item.index }}"
+            value="{{ item.quantity }}"
+            min="1"
+            max="{{ item.variant.inventory_quantity | default: 99 }}"
+            aria-label="{{ 'cart.item.quantity' | t }}"
+            data-line="{{ item.index }}"
+            data-cart-item-key="{{ item.key }}"
+          >
+          <button
+            class="quantity-input__button quantity-input__button--plus"
+            type="button"
+            name="plus"
+            aria-label="{{ 'cart.item.quantity' | t }} plus"
+          >
+            <span aria-hidden="true">&#43;</span>
+          </button>
+        </quantity-input>
+
+        <cart-remove-button
+          class="cart-item__remove"
+          id="Remove-{{ item.index }}"
+          data-index="{{ item.index }}"
+          data-cart-item-key="{{ item.key }}"
+        >
+          <button
+            type="button"
+            class="cart-item__remove-btn button--link"
+            aria-label="{{ 'cart.item.remove_title' | t: title: item.title | escape }}"
+          >
+            {{ 'cart.item.remove' | t }}
+          </button>
+        </cart-remove-button>
+      </div>
+
+      <div class="cart-item__price-group">
+        {%- if item.original_line_price != item.final_line_price -%}
+          <span class="cart-item__original-price">
+            <s>{{ item.original_line_price | money }}</s>
+          </span>
+        {%- endif -%}
+        <span class="cart-item__price{% if item.original_line_price != item.final_line_price %} cart-item__price--discounted{% endif %}">
+          {{ item.final_line_price | money }}
+        </span>
+        {%- if item.quantity > 1 -%}
+          <span class="cart-item__unit-price">{{ item.final_price | money }} each</span>
+        {%- endif -%}
+      </div>
+    </div>
+
+    {%- comment %} Error message area per line item {%- endcomment %}
+    <p
+      class="cart-item__error"
+      id="Line-item-error-{{ item.index }}"
+      role="alert"
+      aria-live="polite"
+    ></p>
+  </div>
+</li>

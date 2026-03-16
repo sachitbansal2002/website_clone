@@ -1,0 +1,169 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Privia Theme",
+    "theme_version": "1.0.0",
+    "theme_author": "Privia",
+    "theme_documentation_url": "https://tryprivia.com",
+    "theme_support_url": "https://tryprivia.com"
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary color",
+        "default": "#1a1a2e"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent / CTA color",
+        "default": "#e94560"
+      },
+      {
+        "type": "color",
+        "id": "color_accent_hover",
+        "label": "Accent hover color",
+        "default": "#c73652"
+      },
+      {
+        "type": "color",
+        "id": "color_success",
+        "label": "Success color",
+        "default": "#0f9b58"
+      },
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Page background",
+        "default": "#ffffff"
+      },
+      {
+        "type": "color",
+        "id": "color_surface",
+        "label": "Surface / card background",
+        "default": "#f9fafb"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Border color",
+        "default": "#e5e7eb"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Body text color",
+        "default": "#1a1a2e"
+      },
+      {
+        "type": "color",
+        "id": "color_text_subdued",
+        "label": "Subdued text color",
+        "default": "#6b7280"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "font_heading",
+        "label": "Heading font",
+        "default": "inter_n7"
+      },
+      {
+        "type": "font_picker",
+        "id": "font_body",
+        "label": "Body font",
+        "default": "inter_n4"
+      }
+    ]
+  },
+  {
+    "name": "Cart",
+    "settings": [
+      {
+        "type": "select",
+        "id": "cart_type",
+        "label": "Cart type",
+        "options": [
+          { "value": "drawer", "label": "Drawer (slide-out)" },
+          { "value": "page", "label": "Page" }
+        ],
+        "default": "drawer"
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold (cents)",
+        "info": "Set to 0 to hide the free shipping bar. Value is in cents (e.g. 7500 = $75).",
+        "default": 7500
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_message",
+        "label": "Free shipping message",
+        "default": "You're eligible for FREE shipping!"
+      },
+      {
+        "type": "text",
+        "id": "free_shipping_progress_message",
+        "label": "Free shipping progress message",
+        "info": "Use [amount] as placeholder for the remaining amount.",
+        "default": "Add [amount] more for FREE shipping"
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_note_enabled",
+        "label": "Enable cart note",
+        "default": false
+      },
+      {
+        "type": "checkbox",
+        "id": "cart_upsell_enabled",
+        "label": "Enable upsell slot",
+        "info": "Shows a placeholder zone for future upsell app integration.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Trust Badges",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "trust_badges_enabled",
+        "label": "Show trust badges in cart",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "trust_badge_1_text",
+        "label": "Trust badge 1 text",
+        "default": "Secure Checkout"
+      },
+      {
+        "type": "text",
+        "id": "trust_badge_2_text",
+        "label": "Trust badge 2 text",
+        "default": "Money-Back Guarantee"
+      },
+      {
+        "type": "text",
+        "id": "trust_badge_3_text",
+        "label": "Trust badge 3 text",
+        "default": "Instant Access"
+      },
+      {
+        "type": "text",
+        "id": "trust_badge_4_text",
+        "label": "Trust badge 4 text",
+        "default": "5-Star Rated"
+      }
+    ]
+  }
+]
