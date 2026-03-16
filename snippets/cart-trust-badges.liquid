@@ -1,0 +1,60 @@
+{% comment %}
+  Renders the cart trust badges / reassurance bar.
+
+  Accepts:
+  - context {String} - 'drawer' or 'page' (default: 'page')
+
+  Usage:
+    {% render 'cart-trust-badges', context: 'drawer' %}
+
+  Extension point:
+    Badge text is controlled via theme settings (trust_badge_1_text … trust_badge_4_text).
+    Metafield overrides or app-injected badges can be appended after the
+    `<!-- trust-badges:end -->` comment below.
+{% endcomment %}
+
+{%- assign context = context | default: 'page' -%}
+
+{%- if settings.trust_badges_enabled -%}
+  <div class="trust-badges trust-badges--{{ context }}">
+    <!-- trust-badges:start -->
+
+    {%- if settings.trust_badge_1_text != blank -%}
+      <div class="trust-badge">
+        <span class="trust-badge__icon" aria-hidden="true">
+          {%- render 'icon-lock' -%}
+        </span>
+        <span class="trust-badge__text">{{ settings.trust_badge_1_text }}</span>
+      </div>
+    {%- endif -%}
+
+    {%- if settings.trust_badge_2_text != blank -%}
+      <div class="trust-badge">
+        <span class="trust-badge__icon" aria-hidden="true">
+          {%- render 'icon-shield' -%}
+        </span>
+        <span class="trust-badge__text">{{ settings.trust_badge_2_text }}</span>
+      </div>
+    {%- endif -%}
+
+    {%- if settings.trust_badge_3_text != blank -%}
+      <div class="trust-badge">
+        <span class="trust-badge__icon" aria-hidden="true">
+          {%- render 'icon-bolt' -%}
+        </span>
+        <span class="trust-badge__text">{{ settings.trust_badge_3_text }}</span>
+      </div>
+    {%- endif -%}
+
+    {%- if settings.trust_badge_4_text != blank -%}
+      <div class="trust-badge">
+        <span class="trust-badge__icon" aria-hidden="true">
+          {%- render 'icon-star' -%}
+        </span>
+        <span class="trust-badge__text">{{ settings.trust_badge_4_text }}</span>
+      </div>
+    {%- endif -%}
+
+    <!-- trust-badges:end -->
+  </div>
+{%- endif -%}

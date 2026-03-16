@@ -1,0 +1,124 @@
+{% comment %}
+  Cart Page — Items Column
+  ────────────────────────
+  Left column of the two-column cart page layout.
+  Renders the cart form, line items, and associated controls.
+
+  Section id: main-cart-items
+  Template:   templates/cart.json
+  Partner:    sections/main-cart-footer.liquid
+
+  JavaScript: assets/cart.js  →  CartItems custom element
+  Styles:     assets/cart.css
+{% endcomment %}
+
+{%- if cart == empty -%}
+
+  <div class="cart-page__empty page-width">
+    <div class="cart-empty-state">
+      <div class="cart-empty-state__icon" aria-hidden="true">
+        {%- render 'icon-cart' -%}
+      </div>
+      <h1 class="cart-empty-state__title">{{ 'sections.cart.empty' | t }}</h1>
+      <p class="cart-empty-state__subtitle">{{ 'sections.cart.empty_subtitle' | t }}</p>
+      <a href="{{ routes.all_products_collection_url }}" class="button button--primary">
+        {{ 'sections.cart.continue_shopping' | t }}
+      </a>
+    </div>
+  </div>
+
+{%- else -%}
+
+  <div class="cart-page page-width">
+    <div class="cart-page__grid">
+
+      {%- comment %} ── Left: Items ──────────────────────────────────── {%- endcomment %}
+      <div class="cart-page__items-col">
+
+        <div class="cart-page__header">
+          <h1 class="cart-page__title">{{ 'sections.cart.title' | t }}</h1>
+          <span class="cart-page__item-count">
+            {{ 'sections.cart.item_count' | t: count: cart.item_count }}
+          </span>
+        </div>
+
+        {%- comment %} Free shipping bar (page variant) {%- endcomment %}
+        {%- if settings.free_shipping_threshold > 0 -%}
+          {%- render 'cart-free-shipping-bar', cart: cart, context: 'page' -%}
+        {%- endif -%}
+
+        <form
+          action="{{ routes.cart_url }}"
+          method="post"
+          id="CartPageForm"
+          class="cart-page__form"
+          novalidate
+        >
+          <cart-items id="CartPage-Items">
+
+            {%- comment %} Column headings {%- endcomment %}
+            <div class="cart-page__columns" aria-hidden="true">
+              <p class="cart-page__col-heading cart-page__col-heading--product">Product</p>
+              <p class="cart-page__col-heading cart-page__col-heading--quantity">Quantity</p>
+              <p class="cart-page__col-heading cart-page__col-heading--total">Total</p>
+            </div>
+
+            <ul
+              class="cart-page__item-list"
+              role="list"
+              id="CartPage-ItemList"
+            >
+              {%- for item in cart.items -%}
+                {%- render 'cart-line-item',
+                  item: item,
+                  context: 'page',
+                  index: forloop.index
+                -%}
+              {%- endfor -%}
+            </ul>
+
+            <p
+              class="cart-page__error"
+              id="CartPage-CartErrors"
+              role="alert"
+              aria-live="polite"
+            ></p>
+
+          </cart-items>
+
+          {%- comment %} Cart note {%- endcomment %}
+          {%- if settings.cart_note_enabled -%}
+            <div class="cart-page__note">
+              <label class="cart-page__note-label" for="CartPage-Note">
+                {{ 'sections.cart.order_note_label' | t }}
+              </label>
+              <cart-note>
+                <textarea
+                  id="CartPage-Note"
+                  class="cart-page__note-input"
+                  name="note"
+                  placeholder="{{ 'sections.cart.order_note_placeholder' | t }}"
+                  rows="4"
+                >{{ cart.note }}</textarea>
+              </cart-note>
+            </div>
+          {%- endif -%}
+
+          {%- comment %} Upsell / cross-sell zone {%- endcomment %}
+          {%- render 'cart-upsell-placeholder', context: 'page' -%}
+
+        </form>
+
+      </div>
+      {%- comment %} /left col — the right col is rendered by main-cart-footer {%- endcomment %}
+    </div>
+  </div>
+
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Cart items",
+  "settings": []
+}
+{% endschema %}

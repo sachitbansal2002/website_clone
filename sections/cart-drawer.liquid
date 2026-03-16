@@ -1,0 +1,185 @@
+{% comment %}
+  Cart Drawer Section
+  ───────────────────
+  Slide-in cart panel rendered on every page via layout/theme.liquid.
+  Re-rendered via the Shopify Section Rendering API after cart mutations.
+
+  Section id: cart-drawer
+  Re-render trigger: fetch(`/?sections=cart-drawer,cart-icon-bubble`)
+
+  JavaScript: assets/cart.js  →  CartDrawer custom element
+  Styles:     assets/cart.css
+{% endcomment %}
+
+<cart-drawer
+  id="CartDrawer"
+  class="cart-drawer"
+  aria-expanded="false"
+  aria-label="{{ 'sections.cart_drawer.title' | t }}"
+>
+  {%- comment %} Overlay ─────────────────────────────────────────────── {%- endcomment %}
+  <div
+    id="CartDrawer-Overlay"
+    class="cart-drawer__overlay"
+    aria-hidden="true"
+  ></div>
+
+  {%- comment %} Panel ──────────────────────────────────────────────── {%- endcomment %}
+  <div
+    class="cart-drawer__panel"
+    role="dialog"
+    aria-modal="true"
+    aria-label="{{ 'sections.cart_drawer.title' | t }}"
+    tabindex="-1"
+  >
+    {%- comment %} ── Header ────────────────────────────────────────── {%- endcomment %}
+    <div class="cart-drawer__header">
+      <h2 class="cart-drawer__title">
+        {{ 'sections.cart_drawer.title' | t }}
+        {%- if cart.item_count > 0 -%}
+          <span class="cart-drawer__count">({{ cart.item_count }})</span>
+        {%- endif -%}
+      </h2>
+
+      <button
+        class="cart-drawer__close button--icon"
+        type="button"
+        aria-label="{{ 'sections.cart_drawer.close_label' | t }}"
+        id="CartDrawer-Close"
+      >
+        {%- render 'icon-close' -%}
+      </button>
+    </div>
+
+    {%- comment %} ── Free Shipping Bar ─────────────────────────────── {%- endcomment %}
+    {%- if settings.free_shipping_threshold > 0 -%}
+      {%- render 'cart-free-shipping-bar', cart: cart, context: 'drawer' -%}
+    {%- endif -%}
+
+    {%- comment %} ── Body ──────────────────────────────────────────── {%- endcomment %}
+    <div class="cart-drawer__body" id="CartDrawer-Body" tabindex="-1">
+
+      {%- if cart.item_count > 0 -%}
+
+        {%- comment %} Upsell slot (before items) {%- endcomment %}
+        {%- render 'cart-upsell-placeholder', context: 'drawer' -%}
+
+        {%- comment %} Line items {%- endcomment %}
+        <cart-items id="CartDrawer-Items">
+          <ul
+            class="cart-drawer__items"
+            role="list"
+            id="CartDrawer-ItemList"
+          >
+            {%- for item in cart.items -%}
+              {%- render 'cart-line-item',
+                item: item,
+                context: 'drawer',
+                index: forloop.index
+              -%}
+            {%- endfor -%}
+          </ul>
+
+          <p
+            class="cart-drawer__error"
+            id="CartDrawer-CartErrors"
+            role="alert"
+            aria-live="polite"
+          ></p>
+        </cart-items>
+
+      {%- else -%}
+
+        {%- comment %} ── Empty state ───────────────────────────────── {%- endcomment %}
+        <div class="cart-drawer__empty" id="CartDrawer-Empty">
+          <div class="cart-drawer__empty-icon" aria-hidden="true">
+            {%- render 'icon-cart' -%}
+          </div>
+          <p class="cart-drawer__empty-title">{{ 'sections.cart.empty' | t }}</p>
+          <p class="cart-drawer__empty-subtitle">{{ 'sections.cart.empty_subtitle' | t }}</p>
+          <a
+            href="{{ routes.all_products_collection_url }}"
+            class="button button--primary"
+          >
+            {{ 'sections.cart.continue_shopping' | t }}
+          </a>
+        </div>
+
+      {%- endif -%}
+    </div>
+
+    {%- comment %} ── Footer (only when cart has items) ─────────────── {%- endcomment %}
+    {%- if cart.item_count > 0 -%}
+      <div class="cart-drawer__footer" id="CartDrawer-Footer">
+
+        {%- comment %} Trust badges {%- endcomment %}
+        {%- render 'cart-trust-badges', context: 'drawer' -%}
+
+        {%- comment %} Subtotal {%- endcomment %}
+        <div class="cart-drawer__subtotal">
+          <span class="cart-drawer__subtotal-label">
+            {{ 'sections.cart.subtotal' | t }}
+          </span>
+          <span class="cart-drawer__subtotal-price" id="CartDrawer-Subtotal">
+            {{ cart.total_price | money_with_currency }}
+          </span>
+        </div>
+
+        {%- comment %} Taxes + shipping note {%- endcomment %}
+        <p class="cart-drawer__taxes-note">
+          {{ 'sections.cart.taxes_and_shipping' | t }}
+        </p>
+
+        {%- comment %} Cart note (optional) {%- endcomment %}
+        {%- if settings.cart_note_enabled -%}
+          <div class="cart-drawer__note">
+            <label class="cart-drawer__note-label" for="CartDrawer-Note">
+              {{ 'sections.cart.order_note_label' | t }}
+            </label>
+            <cart-note>
+              <textarea
+                id="CartDrawer-Note"
+                class="cart-drawer__note-input"
+                name="note"
+                placeholder="{{ 'sections.cart.order_note_placeholder' | t }}"
+                rows="3"
+              >{{ cart.note }}</textarea>
+            </cart-note>
+          </div>
+        {%- endif -%}
+
+        {%- comment %} CTA Buttons {%- endcomment %}
+        <div class="cart-drawer__ctas">
+          <a
+            href="{{ routes.checkout_url }}"
+            class="button button--primary button--full-width cart-drawer__checkout"
+            id="CartDrawer-Checkout"
+          >
+            {{ 'sections.cart.checkout' | t }}
+          </a>
+
+          <a
+            href="{{ routes.cart_url }}"
+            class="button button--secondary button--full-width cart-drawer__view-cart"
+            id="CartDrawer-ViewCart"
+          >
+            {{ 'sections.cart.view_cart' | t }}
+          </a>
+        </div>
+
+      </div>
+    {%- endif -%}
+  </div>
+</cart-drawer>
+
+{% schema %}
+{
+  "name": "Cart Drawer",
+  "settings": [
+    {
+      "type": "paragraph",
+      "content": "The cart drawer is controlled by global Cart settings in Theme Settings → Cart."
+    }
+  ]
+}
+{% endschema %}

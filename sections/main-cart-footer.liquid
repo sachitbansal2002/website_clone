@@ -1,0 +1,122 @@
+{% comment %}
+  Cart Page — Footer / Order Summary Column
+  ─────────────────────────────────────────
+  Right column of the two-column cart page layout.
+  Renders the order summary, trust badges, and checkout CTA.
+
+  Section id: main-cart-footer
+  Template:   templates/cart.json
+  Partner:    sections/main-cart-items.liquid
+
+  Note: This section is intentionally scoped to the summary panel only.
+        It is positioned via the shared `.cart-page__grid` container defined
+        in main-cart-items.liquid.
+
+  JavaScript: assets/cart.js
+  Styles:     assets/cart.css
+{% endcomment %}
+
+{%- unless cart == empty -%}
+
+  <div class="cart-page__summary-col" id="CartPage-Summary">
+
+    {%- comment %} ── Order Summary Box ─────────────────────────────── {%- endcomment %}
+    <div class="cart-summary">
+      <h2 class="cart-summary__heading">Order Summary</h2>
+
+      {%- comment %} Line item breakdown {%- endcomment %}
+      <div class="cart-summary__line-items" id="CartSummary-LineItems">
+        {%- for item in cart.items -%}
+          <div class="cart-summary__row">
+            <span class="cart-summary__row-label">
+              {{ item.product.title | truncate: 40 }}
+              {%- unless item.product.has_only_default_variant -%}
+                <span class="cart-summary__row-variant">{{ item.variant.title }}</span>
+              {%- endunless -%}
+              &times;{{ item.quantity }}
+            </span>
+            <span class="cart-summary__row-price">
+              {{ item.final_line_price | money }}
+            </span>
+          </div>
+        {%- endfor -%}
+      </div>
+
+      <hr class="cart-summary__divider">
+
+      {%- comment %} Discounts {%- endcomment %}
+      {%- if cart.cart_level_discount_applications.size > 0 -%}
+        <div class="cart-summary__discounts" id="CartSummary-Discounts">
+          {%- for discount in cart.cart_level_discount_applications -%}
+            <div class="cart-summary__row cart-summary__row--discount">
+              <span class="cart-summary__row-label cart-summary__discount-label">
+                {%- render 'icon-tag' -%}
+                {{ discount.title }}
+              </span>
+              <span class="cart-summary__row-price cart-summary__discount-amount">
+                -{{ discount.total_allocated_amount | money }}
+              </span>
+            </div>
+          {%- endfor -%}
+        </div>
+        <hr class="cart-summary__divider">
+      {%- endif -%}
+
+      {%- comment %} Subtotal {%- endcomment %}
+      <div class="cart-summary__row cart-summary__row--subtotal" id="CartSummary-Subtotal">
+        <span class="cart-summary__row-label cart-summary__subtotal-label">
+          {{ 'sections.cart.estimated_total' | t }}
+        </span>
+        <span class="cart-summary__row-price cart-summary__subtotal-price">
+          {{ cart.total_price | money_with_currency }}
+        </span>
+      </div>
+
+      <p class="cart-summary__taxes-note">
+        {{ 'sections.cart.taxes_and_shipping' | t }}
+      </p>
+
+      {%- comment %} ── Checkout CTA ──────────────────────────────────── {%- endcomment %}
+      <div class="cart-summary__ctas">
+        <a
+          href="{{ routes.checkout_url }}"
+          class="button button--primary button--full-width cart-summary__checkout"
+          id="CartPage-Checkout"
+        >
+          {%- render 'icon-lock' -%}
+          {{ 'sections.cart.checkout' | t }}
+        </a>
+
+        <a
+          href="{{ routes.all_products_collection_url }}"
+          class="button--link cart-summary__continue"
+        >
+          {{ 'sections.cart.continue_shopping' | t }}
+        </a>
+      </div>
+
+      {%- comment %} ── Trust Badges ──────────────────────────────────── {%- endcomment %}
+      {%- render 'cart-trust-badges', context: 'page' -%}
+
+      {%- comment %}
+        ── APP INJECTION POINT ────────────────────────────────────────────────
+        Shipping estimators or payment icon apps (e.g. Shop Pay instalment
+        banners) typically target the area just below the checkout button.
+        Leave this comment to signal injection intent to future integration.
+        <!-- cart-payment-info-inject -->
+        ─────────────────────────────────────────────────────────────────────
+      {%- endcomment -%}
+      <div data-cart-payment-info-inject></div>
+
+    </div>
+
+  </div>
+
+{%- endunless -%}
+
+{% schema %}
+{
+  "name": "Cart footer",
+  "settings": []
+}
+{% endschema %}

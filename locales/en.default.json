@@ -1,0 +1,61 @@
+{
+  "general": {
+    "close": "Close",
+    "loading": "Loading…",
+    "continue_shopping": "Continue shopping"
+  },
+  "sections": {
+    "cart": {
+      "title": "Your Cart",
+      "empty": "Your cart is empty",
+      "empty_subtitle": "Looks like you haven't added anything yet.",
+      "subtotal": "Subtotal",
+      "total": "Total",
+      "item_count": {
+        "one": "%{count} item",
+        "other": "%{count} items"
+      },
+      "checkout": "Proceed to Checkout",
+      "view_cart": "View full cart",
+      "continue_shopping": "Continue Shopping",
+      "order_note_label": "Add a note to your order",
+      "order_note_placeholder": "Special instructions, gift messages, etc.",
+      "taxes_and_shipping": "Taxes and shipping calculated at checkout",
+      "estimated_total": "Estimated total"
+    },
+    "cart_drawer": {
+      "title": "Your Cart",
+      "close_label": "Close cart"
+    }
+  },
+  "cart": {
+    "item": {
+      "remove": "Remove",
+      "remove_title": "Remove %{title}",
+      "quantity": "Quantity",
+      "price": "Price",
+      "total": "Item total",
+      "loading": "Updating…",
+      "error": "Something went wrong. Please try again.",
+      "quantity_error": "Quantity must be at least 1"
+    },
+    "free_shipping": {
+      "reached": "You've unlocked FREE shipping!",
+      "progress": "Add %{amount} more for FREE shipping"
+    },
+    "trust": {
+      "secure_checkout": "Secure Checkout",
+      "guarantee": "Money-Back Guarantee",
+      "instant_access": "Instant Access",
+      "five_star": "5-Star Rated"
+    },
+    "upsell": {
+      "title": "You might also like",
+      "add_to_cart": "Add to cart"
+    }
+  },
+  "accessibility": {
+    "open_cart": "Open cart — %{count} items",
+    "cart_count": "%{count} items in cart"
+  }
+}

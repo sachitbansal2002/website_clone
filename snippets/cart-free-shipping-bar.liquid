@@ -1,0 +1,72 @@
+{% comment %}
+  Renders the free shipping progress bar.
+
+  Accepts:
+  - cart {Object} - Cart object (required)
+  - context {String} - 'drawer' or 'page' (default: 'page')
+
+  Usage:
+    {% render 'cart-free-shipping-bar', cart: cart, context: 'drawer' %}
+
+  Extension point:
+    The threshold is controlled by settings.free_shipping_threshold (in cents).
+    Set to 0 to disable. Future promo logic or app overrides can hook into the
+    `privia:shipping-bar:threshold-updated` custom event.
+{% endcomment %}
+
+{%- liquid
+  assign threshold = settings.free_shipping_threshold | default: 0
+  assign context   = context | default: 'page'
+-%}
+
+{%- if threshold > 0 -%}
+  {%- liquid
+    assign cart_total  = cart.total_price
+    assign remaining   = threshold | minus: cart_total
+    assign progress    = cart_total | times: 100.0 | divided_by: threshold | round
+    if progress > 100
+      assign progress = 100
+    endif
+    assign reached     = false
+    if remaining <= 0
+      assign reached = true
+    endif
+    assign remaining_money = remaining | money
+  -%}
+
+  <shipping-progress-bar
+    class="shipping-bar shipping-bar--{{ context }}"
+    data-threshold="{{ threshold }}"
+    data-cart-total="{{ cart_total }}"
+    aria-live="polite"
+    aria-atomic="true"
+  >
+    <div class="shipping-bar__inner">
+      <p class="shipping-bar__message">
+        {%- if reached -%}
+          <span class="shipping-bar__icon" aria-hidden="true">
+            {%- render 'icon-checkmark' -%}
+          </span>
+          <span class="shipping-bar__text shipping-bar__text--reached">
+            {{ settings.free_shipping_message | default: "You've unlocked FREE shipping!" }}
+          </span>
+        {%- else -%}
+          <span class="shipping-bar__icon" aria-hidden="true">
+            {%- render 'icon-truck' -%}
+          </span>
+          <span class="shipping-bar__text">
+            {%- assign progress_message = settings.free_shipping_progress_message | default: "Add [amount] more for FREE shipping" -%}
+            {{ progress_message | replace: '[amount]', remaining_money }}
+          </span>
+        {%- endif -%}
+      </p>
+
+      <div class="shipping-bar__track" role="progressbar" aria-valuenow="{{ progress }}" aria-valuemin="0" aria-valuemax="100">
+        <div
+          class="shipping-bar__fill{% if reached %} shipping-bar__fill--reached{% endif %}"
+          style="width: {{ progress }}%;"
+        ></div>
+      </div>
+    </div>
+  </shipping-progress-bar>
+{%- endif -%}
